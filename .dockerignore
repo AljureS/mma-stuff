@@ -14,3 +14,14 @@ tasks/
 docs/
 .DS_Store
 dump.rdb
+
+# Fuera de la imagen (el Dockerfile solo copia api/, scripts/, frontend/): aligerar el build context
+.agents/
+.codex/
+tests/
+test_scraping.py
+*.md
+.gitignore
+.pytest_cache/
+*.log
+*.tmp

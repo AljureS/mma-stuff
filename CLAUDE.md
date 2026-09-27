@@ -50,7 +50,7 @@ mma-stuff/
 ├── README.md                      # Entry point conciso (reescrito 2026-07-01)
 ├── Dockerfile                     # Imagen de la API (python:3.11-slim + libgomp1), deploy homelab 2026-09
 ├── compose.yaml                   # api (127.0.0.1:8000) + redis interno; data rw / models ro montados
-├── .dockerignore                  # Excluye .env, data/, models/, venv/, tasks/, .claude/, .collab/
+├── .dockerignore                  # Excluye .env, data/, models/, venv/, tasks/, .claude/, .agents/, .codex/, .collab/, tests/, *.md, caches
 ├── .collab/                       # Briefs y registros de delegación Muad'Dib → HalJordan (Codex)
 ├── README_LLM.md                  # Doc del sistema LLM
 ├── test_scraping.py               # Script manual de prueba del scraper
@@ -277,7 +277,7 @@ MacBook ──HTTPS (tailnet)──> tailscale serve (homelab:443) ──> 127.0
 - Ubicación en el server: `~/apps/mma-stuff/` (sin venv/.git; `api/.env` copiado aparte con `chmod 600`).
 - Levantar/actualizar: `rsync` desde la Mac (sin `--delete`) + `docker compose up -d --build` en el server. Sin Ollama (qwen2.5:7b no cabe): LLM solo OpenAI.
 - Exposición: `tailscale serve --bg 8000` (NUNCA `funnel`, nunca puertos en `0.0.0.0`). URL: `https://homelab.<tailnet>.ts.net/ui/`.
-- Quién entra: policy del tailnet en `tasks/deploy/tailnet-policy.hujson` (grant por device: solo el MacBook → homelab tcp:443/22). Agregar un device = sumarlo a `hosts` y al `src` del grant.
+- Quién entra: policy del tailnet en `tasks/deploy/tailnet-policy.hujson` (grant por device: solo el MacBook → homelab tcp:443/22). Agregar un device = sumarlo a `hosts` y al `src` del grant. **El repo es público:** la policy y la evidencia llevan placeholders (`<MACBOOK_TAILSCALE_IP>`, `<HOMELAB_TAILSCALE_IP>`, `<tailnet>`), nunca IPs 100.x ni el nombre real del tailnet (2026-09-26); las IPs reales se completan solo en la consola de Tailscale. `verify_plan.sh` acepta cualquier listener en el rango CGNAT de Tailscale (100.64.0.0/10) en vez de la IP fija.
 - Prerrequisitos del server (sudo, los corre el owner): `tasks/deploy/mma_prereqs.sh` (Docker oficial, rsync, grupo docker, `tailscale set --operator=simon`, tapa sin suspender).
 - Healthchecks: redis con `redis-cli ping`; api sana solo si `models_loaded`, `fighters_count>0` y Redis responde (`depends_on: service_healthy`).
 - **Incidente 2026-09-26:** `api/.env` estaba trackeado en git y pusheado a `origin/main` (repo público). Se des-trackeó (`git rm --cached`, el archivo sigue en disco). Las credenciales de ese archivo deben rotarse; purgar el historial remoto es decisión del owner.

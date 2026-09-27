@@ -4,10 +4,10 @@
 // Antes de guardar: revisá la policy actual en la consola y conservá cualquier regla propia que ya tengas.
 {
   "hosts": {
-    "macbook-said": "100.90.123.115",
-    "homelab":      "100.99.75.17",
+    "macbook-said": "<MACBOOK_TAILSCALE_IP>",
+    "homelab":      "<HOMELAB_TAILSCALE_IP>",
     // IP de prueba (no es un device real): representa "cualquier otro device" en los tests negativos.
-    "otro-device":  "100.64.0.250",
+    "otro-device":  "<OTRO_DEVICE_TAILSCALE_IP>",
   },
   "grants": [
     // Solo el MacBook llega al homelab: HTTPS de la app (tailscale serve) + SSH de administración.

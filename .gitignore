@@ -10,3 +10,8 @@ tasks/baselines/
 
 # Logs crudos de Codex (pueden contener secretos leídos del workspace)
 .collab/delegations/*-stdout.log
+
+# Caches y artefactos temporales
+.pytest_cache/
+*.log
+*.tmp

@@ -40,7 +40,7 @@ if $SSH true 2>/dev/null; then
   if [ -s "$SRV_BASE" ]; then
     # Nuevos listeners permitidos: solo loopback (docker 127.0.0.1:8000) y la IP de Tailscale (serve :443/:80)
     # Comparación independiente del orden/locale (comm fallaba: server y Mac ordenan distinto)
-    new=$(echo "$cur" | grep -vxFf "$SRV_BASE" | grep -Ev ' (127\.0\.0\.1|\[::1\]|100\.99\.75\.17|\[fd7a:115c:a1e0:[0-9a-f:]*\]):[0-9]+$')
+    new=$(echo "$cur" | grep -vxFf "$SRV_BASE" | grep -Ev ' (127\.0\.0\.1|\[::1\]|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+|\[fd7a:115c:a1e0:[0-9a-f:]*\]):[0-9]+$')
     [ -z "$new" ] && say "ok: server sin listeners nuevos fuera de loopback/tailnet" || { say "FAIL: server expone nuevos listeners: $(echo $new)"; fail=1; }
   fi
   if ! echo "$fun" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null; then say "FAIL: respuesta de funnel del server no es JSON válido"; fail=1
