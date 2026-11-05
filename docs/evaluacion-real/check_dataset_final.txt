@@ -1,0 +1,23 @@
+peleas: 8974 | eventos: 795 | fechas: 1994-03-11 → 2026-10-31
+resultados: {'f1': 8817, 'draw': 66, 'nc': 91}
+fight_id duplicados: 0 | sin fight_id: 0 | sin fecha: 0
+mismo peleador dos veces en una pelea: 0
+peleador con 2+ peleas en un mismo evento: 67
+métodos: [('U-DEC', 3212), ('KO/TKO', 2967), ('SUB', 1736), ('S-DEC', 836), ('M-DEC', 105), ('Overturned', 59), ('CNC', 33), ('DQ', 24), ('Other', 2)]
+title fights: 508 | bonos: Counter({'perf.png': 1378, 'fight.png': 612, 'ko.png': 192, 'sub.png': 180})
+women fights: 955
+round NaN: 0 | total_seconds NaN: 267 | total_seconds máx: 1500.0
+  f1_str: NaN 21, media 44.48
+  f2_str: NaN 21, media 29.64
+  f1_td: NaN 21, media 1.45
+  f2_td: NaN 21, media 0.67
+  f1_kd: NaN 21, media 0.37
+  f1_sub: NaN 21, media 0.51
+peleas por año: {'1994': 31, '1995': 40, '1996': 43, '1997': 41, '1998': 25, '1999': 44, '2000': 43, '2001': 40, '2002': 53, '2003': 41, '2004': 39, '2005': 80, '2006': 158, '2007': 171, '2008': 201, '2009': 215, '2010': 253, '2011': 300, '2012': 341, '2013': 386, '2014': 503, '2015': 473, '2016': 493, '2017': 457, '2018': 474, '2019': 516, '2020': 456, '2021': 509, '2022': 511, '2023': 520, '2024': 517, '2025': 520, '2026': 480}
+
+peleadores en peleas: 2776 | con fila estática: 2776
+sin altura: 24 | sin alcance: 658 | sin stance: 80 | sin DOB: 104
+stances: {'Southpaw': 458, 'Orthodox': 2071, '(vacío)': 80, 'Sideways': 3, 'Switch': 158, 'Open Stance': 6}
+cobertura DOB (ambos peleadores) por año: {'1994': '42%', '1995': '45%', '1996': '60%', '1997': '56%', '1998': '64%', '1999': '82%', '2000': '84%', '2001': '98%', '2002': '100%', '2003': '98%', '2004': '100%', '2005': '98%', '2006': '98%', '2007': '98%', '2008': '98%', '2009': '98%', '2010': '99%', '2011': '99%', '2012': '100%', '2013': '100%', '2014': '100%', '2015': '100%', '2016': '100%', '2017': '100%', '2018': '100%', '2019': '100%', '2020': '100%', '2021': '100%', '2022': '100%', '2023': '100%', '2024': '100%', '2025': '100%', '2026': '100%'}
+cobertura DOB global (ambos): 98.6%
+peleas por peleador: mediana 4.0 | máx 47 | con 1 sola pelea: 438

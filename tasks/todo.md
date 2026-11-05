@@ -1,3 +1,130 @@
+# Plan: Porcentaje REAL — dataset UFCStats + modelo point-in-time (2026-10-13 noche → mañana)
+
+Pedido del owner: "un plan para poder mejorar y darme un % real para la mañana → ejecútalo. Usa a Muad'Dib y a
+HalJordan para el desarrollo del plan, la ejecución y el audit". Antecedente: `docs/auditoria-72/AUDITORIA_72.md`
+(el 72 % del CV era un literal; el `.pkl` se entrenó con ruido; no existía dataset de peleas).
+
+**Criterio de éxito:** una accuracy sobre peleas reales de la UFC con n, IC 95 %, log-loss, Brier y AUC, medida en
+un split temporal, con features calculadas SOLO con información anterior a cada pelea, comparada con baselines en
+el mismo test. Honestidad antes que magnitud: el número será el que salga (lo esperable para features de récord y
+físicas es 60–66 %, por debajo del 72 %).
+
+**Autorización del owner (22:58):** scraping de UFCStats a 1 req/s, una sola pasada con cache reanudable:
+eventos (~793) + lista de peleadores (26 páginas) + perfiles para DOB (~4,500). Sin páginas de cada pelea.
+
+## Fase 0 — Plan y reparto (Muad'Dib) — ✅
+- [x] Cuota de HalJordan leída (Plus, 7 días al 0 %) → elegible. Brief `.collab/briefs/real-fight-model.md`.
+- [x] Worktree limpio para HalJordan: `../mma-stuff-haljordan`, rama `feat/real-fight-model` (Path C de la skill).
+- [x] Sonda de UFCStats (2 páginas): 793 eventos, estructura de la tabla de peleas confirmada.
+
+## Fase 1 — Dataset (Muad'Dib)
+- [x] `scripts/build_fight_dataset.py`: cache HTML en `data/ufcstats_raw/` (gitignored) + parse → `data/fights.csv`
+      (una fila por pelea; ganador listado primero = fuga de orientación documentada) y `data/fighters_static.csv`
+      (altura/alcance/stance/DOB).
+- [ ] Corrida real en background: peleadores → eventos → parse → perfiles (recientes primero) → parse
+      (arrancó 11:20; peleadores 26/26 en 27 s; 795 eventos listados).
+- [x] Tests offline del parser con fixtures (`tests/test_build_fight_dataset.py`, 8 passed; fixture nuevo
+      `tests/fixtures/ufcstats_event_allen_duncan.html`).
+- [x] Muestra al worktree de HalJordan: `fights_sample.csv` (973 peleas, 78 eventos, 2025-02-01 → 2026-10-31:
+      960 f1 / 8 draw / 5 nc) + `fighters_static.csv` (4,628 peleadores; 322 sin altura, 1,942 sin alcance).
+- [x] Review de Codex del scraper, ronda 1 (registro `.collab/delegations/20261105T162251Z`, sandbox read-only;
+      el primer intento con `codex_review.sh --uncommitted --focus` falló: ese comando no acepta prompt, ver
+      lessons). **VEREDICTO: BLOQUEANTES: 1** → sin consenso. Hallazgos y corrección (11:30):
+      1 BLOQUEANTE escrituras no atómicas (HTML parcial aceptado al reanudar) → `write_atomic`/`write_csv_atomic`,
+      solo se cachea HTML con `</html>`, cache truncada se borra; 2 ALTA fila sin `data-link` desplazaba
+      `bout_order` → se recorren todas las filas y el id sale del `<a href>`; 3 ALTA eventos con `pending` nunca
+      se refrescaban → eventos de los últimos 10 días se re-descargan cada 6 h y `pending` se excluye de
+      `fights.csv`; 4 ALTA `total_seconds` asumía rounds de 5 min → vacío antes de 2001-01-01; 5 MEDIA DOB
+      perdido en filas mínimas → se crean antes de aplicar DOB; 6 MEDIA lista de eventos vencida + fallo de red
+      → se usa la copia anterior; 7 MEDIA tests → +8 casos (nc, sin data-link, cinturón, pre-2001, cache
+      truncada/challenge/stale, parse_all).
+- [x] Review ronda 2 (registro `.collab/delegations/20261105T163456Z`): **VEREDICTO: SIN BLOQUEANTES**. 6 RESUELTO,
+      1 PARCIAL (hallazgo 3: una pelea `pending` que siga así >10 días ya no se refresca; aceptado por diseño, los
+      resultados se publican la misma noche), 1 nuevo ALTA (lista de eventos vacía → CSV vacíos) → corregido 11:43:
+      `fetch_events` y `parse_all` abortan con `SystemExit` sin tocar los CSV (+1 test, 18 en total).
+      **Consenso del scraper alcanzado** (tests verdes + sin bloqueantes).
+
+## Fase 2 — Modelo (HalJordan, brief `.collab/briefs/real-fight-model.md`)
+- [x] `scripts/fight_features.py` (177 LOC, estado point-in-time por peleador), `scripts/train_fight_model.py`
+      (288 LOC: XGBoost + logística + 7 baselines + métricas + REPORTE.md), `tests/test_train_fight_model.py`
+      (4 tests) + fixtures mini. Registro `.collab/delegations/20261105T162210Z` (worktree).
+- [x] Reporte de HalJordan (11:33): 4 passed; suite 71 passed; corrida con la muestra 112/203 = 55,17 %
+      [48,3–61,9], `siempre_f1` 50,25 % (orientación OK); DOB faltante 100 % en la muestra (perfiles aún sin bajar).
+- [x] Verificación de Muad'Dib (lectura completa): snapshot antes de `_add` (point-in-time), `orient` antisimétrico,
+      fechas completas por partición, early stopping solo con validación, imputación/escala solo con train,
+      de `fighters_static` solo altura/alcance/stance/DOB. Suite 71/71 re-corrida por Muad'Dib en el worktree.
+      Nota menor: el log-loss/Brier de las baselines (predicciones 0/1) no es informativo; cosmético.
+
+## Fase 3 — Entrenamiento real y verificación (Muad'Dib)
+- [ ] Verificar el diff de HalJordan contra el brief; correr sus tests y la suite (67) contra el `git status` exacto.
+- [x] Dataset completo 11:34: 8,974 peleas, 795 eventos, 1994-03-11 → 2026-10-31 (8,817 f1 / 66 draw / 91 nc;
+      0 duplicados; `docs/evaluacion-real/check_dataset_prelim.txt`). 2,776 peleadores con pelea; DOB 0 % hasta que
+      terminen los perfiles (~12:20).
+- [x] Entrenamiento PRELIMINAR sin DOB (worktree, `models/real_prelim`, 3 s): test = últimas 1,768 peleas
+      (2023-06-24 → 2026-10-31): **62,16 % (1,099/1,768), IC95 [59,9 %, 64,4 %]**, log-loss 0,658, Brier 0,233,
+      AUC 0,657. Train 5,283 (1994 → 2019-10-18), validación 1,766 (2019-10-26 → 2023-06-17).
+- [x] Chequeo de fuga por datos faltantes (alcance/altura concentran la ganancia): en el test 2023–2026 ambos lados
+      tienen alcance en 1,766/1,768 peleas → la ausencia de datos no filtra nada en test; el 62 % se sostiene.
+- [x] Mejora extra (Muad'Dib, en el worktree, cubierta por la review final): `fight_features.py` factorizado
+      (`_prepare`, `_iter_fights`, `feature_row`, `current_snapshots`) + `scripts/predict_fight.py` (CLI que
+      predice una pelea futura con el estado actual de cada peleador, dos orientaciones + simetrizada) + test
+      de consistencia (`current_snapshots` ≡ snapshot previo de la pelea). Trainer tests 5/5.
+- [x] Perfiles 2,776/2,776 (12:21; 2,836 s); `fighters_static.csv` con 2,672 DOB; cobertura DOB ambos lados 98.6 %
+      (100 % desde 2012). `docs/evaluacion-real/check_dataset_final.txt`.
+- [x] Entrenamiento FINAL con DOB (12:23, worktree `models/real`, 3.6 s, best_iteration 321): **64.03 % (1,132/1,768),
+      IC95 [61.8 %, 66.2 %]**, log-loss 0.645, Brier 0.227, AUC 0.683; simetrizada 64.6 %; era ≥2024 63.9 % (n=1,500).
+      Baselines: siempre_f1 50.0 % (✓ orientación), mejor win_rate 60.5 % (Δ +3.5 pp [+1.1, +6.0], p=0.006), más joven
+      60.0 % (p=0.001), mayor racha 57.7 %, mayor alcance 50.7 %, más victorias 48.1 %; logística 62.6 % (Δ +1.5, p=0.15).
+      DOB faltante en test: 1/1,768. Fechas: test > validación > train ✓.
+- [x] Verificación de Muad'Dib sobre `models/real/` (12:27): `fight_model.pkl` + `feature_columns.json` reproducen
+      `test_predictions.csv` (Δ máx 3e-8), accuracy recalculada = metrics.json, test min 2023-06-24 > val max
+      2023-06-17 > train max 2019-10-18, balance de etiqueta en test 0.500, 0 `fight_id` de test en train/val.
+- [x] Review final de Codex (registro `.collab/delegations/20261105T172251Z` en el worktree, 12:24–12:3x):
+      **VEREDICTO: SIN BLOQUEANTES**. Reconstruyó las 1,768 filas de test sin diferencias; métricas y reproducibilidad
+      confirmadas. Hallazgos: ALTA "el test se evaluó dos veces" (preliminar sin DOB 62.16 % → final con DOB 64.03 %;
+      DOB estaba en el brief ANTES de la primera corrida, no hubo ajuste tras ver test; se declara en CLAUDE.md,
+      addendum de la auditoría y REPORTE; confirmación intacta = periodo nuevo); MEDIA procedencia temporal de
+      altura/alcance/stance (documentado como límite); MEDIA sensibilidad al orden (83/1,768 cambian; 64.03 % vs
+      64.65 %; simetrizada 64.59 % → `predict_fight.py` ya usa la simetrizada; ahora se reporta); MEDIA IC suponen
+      independencia (bootstrap por noche de evento: 61.82–66.24 %, ≈ Wilson; ahora se calcula y reporta); BAJA
+      `clase_mayoritaria` ≡ `siempre_f1` (nota en el reporte); BAJA sin hashes/versiones (ahora en `metrics.json`).
+      Afirmaciones defendibles / no defendibles: ver el registro. **Consenso del pipeline alcanzado.**
+
+## Fase 4 — Gate de consenso (Muad'Dib ↔ HalJordan, ≤ 3 rondas) — ✅
+- [x] Review de Codex del scraper: ronda 1 BLOQUEANTES: 1 → corregido; ronda 2 SIN BLOQUEANTES (ver Fase 1).
+- [x] Review de Codex del conjunto final (pipeline + metodología + números): SIN BLOQUEANTES (ver Fase 3); los
+      hallazgos no bloqueantes se atendieron en código/reporte (procedencia, bootstrap por noche, sensibilidad al
+      orden, notas de límites) y los números no cambiaron (64.03 %, reproducción 3e-8).
+- [x] Consenso: tests verdes (worktree 72/72; `main` 90/90 tras el merge) + sin bloqueantes → commit de la rama
+      `feat/real-fight-model` con la identidad del owner (`244236c`, sin trailers) y merge fast-forward en `main`.
+      Push: owner.
+
+## Fase 5 — Cierre y documentación (Muad'Dib) — ✅
+- [x] `docs/evaluacion-real/REPORTE.md` (generado por la corrida final) + `check_dataset_final.txt`; addendum con el
+      número real al inicio de `docs/auditoria-72/AUDITORIA_72.md`.
+- [x] `CLAUDE.md` (Estado actual, estructura, Componente 5, tests 90, pendientes, consideraciones) y `AGENTS.md`
+      regenerado. La API sigue con el modelo dummy: integrarlo en `/predict` es el pendiente #1.
+- [x] Sesiones de Codex: ninguna activa al cerrar (solo el daemon de la app del owner); registros en
+      `.collab/delegations/20261105T*` (main: reviews del scraper; rama: implementación y review final).
+
+## Review (2026-11-05, cierre)
+- **Número defendible:** 64.03 % (1,132/1,768), IC 95 % Wilson [61.8 %, 66.2 %] (bootstrap por noche de evento
+  [61.9 %, 66.3 %]), log-loss 0.645, Brier 0.227, AUC 0.683, test 2023-06-24 → 2026-10-31; +14.0 pp sobre el azar,
+  +3.5 pp [+1.1, +6.0] sobre "mejor % de victorias UFC" (p = 0.006), +4.1 pp sobre "el más joven" (p = 0.001),
+  +1.5 pp [−0.5, +3.4] sobre la logística (no significativo). Sin cuotas → no comparable con el favorito.
+- **Declarado:** el test se evaluó dos veces (sin DOB 62.16 %, con DOB 64.03 %; la DOB estaba en el brief antes de la
+  primera corrida); una confirmación intacta requiere un periodo nuevo. Altura/alcance/stance vienen del perfil
+  actual (sin fecha de medición). El modelo cambia de ganador en 83/1,768 peleas al invertir el orden; para
+  inferencia se usa la simetrizada.
+- **No se hizo:** integrar el modelo en la API; comparar con cuotas; sensibilidad sin columnas estáticas.
+
+## Riesgos
+- UFCStats corta el acceso a mitad → dataset parcial; se reporta el n y las fechas cubiertas.
+- DOB faltante en parte de los perfiles → `age_at_fight` NaN; se reporta el %.
+- Tiempo: si HalJordan no cierra, Muad'Dib termina el entrenamiento con el mismo brief y Codex solo revisa.
+
+---
+
 # Plan: Frescura de datos de peleadores (2026-09-26, noche)
 
 Reporte del owner: la UI muestra a Raul Rosas Jr. 12-1-0 cuando "en este momento tiene una pelea ganada extra" (peleó esta noche vs Raoni Barcelos, UFC Fight Night 26-sep-2026).

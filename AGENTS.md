@@ -1,4 +1,4 @@
-> **Copia para Codex (HalJordan) de `CLAUDE.md`, la fuente única de verdad del proyecto.** NO editar este archivo a mano: tras cualquier cambio en `CLAUDE.md`, regenerarlo con `{ head -1 AGENTS.md; echo; cat CLAUDE.md; } > AGENTS.md` (regenerado 2026-09-26 tras el fix de búsqueda/carga de peleadores).
+> **Copia para Codex (HalJordan) de `CLAUDE.md`, la fuente única de verdad del proyecto.** NO editar este archivo a mano: tras cualquier cambio en `CLAUDE.md`, regenerarlo con `{ head -1 AGENTS.md; echo; cat CLAUDE.md; } > AGENTS.md` (regenerado 2026-11-05 tras el dataset y modelo real).
 
 # MMA Fight Predictor - Guía del Proyecto
 
@@ -23,8 +23,10 @@ Proyecto en **fase de desarrollo/prototipo**, tras el **refactor de limpieza 202
 - Scraping automático de UFCStats cuando un peleador no existe en el CSV, sus datos superan `FIGHTER_MAX_AGE_HOURS` (24 h), ya pasó su próxima pelea registrada (`next_fight_date` < hoy) o se pide `refresh=true` (`get_fighter_data` en `main.py` → `MMADataCollector.search_and_scrape_fighter`; reglas de frescura 2026-09-26 noche, antes 7 días fijos y sin forma de refrescar: el récord de Raul Rosas Jr. quedaba congelado aunque UFCStats lo actualizara). **Arreglado 2026-09-26:** el collector resuelve el challenge JS anti-bot de UFCStats (proof-of-work sha256 + `POST /__c`, cookie `_fmc`), busca por apellido ignorando sufijos (Jr./Sr./III), prefiere el match exacto y parsea stats REALES del perfil (Str. Acc./Def., TD Acc./Def., edad desde DOB). Antes devolvía 0 filas y el parser de perfil nunca funcionó (todos los peleadores tenían stats default).
 - Frontend HTML/JS/Tailwind que consume la API (rediseño Fight Night 2026-07; autocompletado por corner + fallback "Buscar en UFCStats" + errores inline 2026-09-26; sello "Datos de UFCStats: hace X" + botón "Actualizar" por corner 2026-09-26 noche)
 
+**Modelo real (2026-11-05, ver "Componente 5"):** existe por primera vez un dataset de peleas reales (`data/fights.csv`, 8,974 peleas de UFCStats 1994–2026) y un modelo XGBoost entrenado con features calculadas SOLO con información anterior a cada pelea (`models/real/`), evaluado en un split temporal con intervalo de confianza y baselines. `scripts/predict_fight.py` predice una pelea futura con él. **La API todavía NO lo usa** (ver placeholder abajo); integrarlo en `/predict` es el siguiente paso.
+
 **Placeholder / simulado (lo que queda):**
-- **El modelo ML actual es dummy**: `models/mma_prediction_model.pkl` fue generado por `scripts/setup_dev_data.py` entrenando XGBoost (`n_estimators=100`) sobre **datos aleatorios**. Las probabilidades que devuelve `/predict` no tienen valor predictivo real.
+- **El modelo que sirve la API sigue siendo dummy**: `models/mma_prediction_model.pkl` fue generado por `scripts/setup_dev_data.py` entrenando XGBoost (`n_estimators=100`) sobre **datos aleatorios**. Las probabilidades que devuelve `/predict` no tienen valor predictivo real (auditoría completa en `docs/auditoria-72/AUDITORIA_72.md`: el "72 %" que citaba el CV era un literal hardcodeado, nunca una medición).
 - `main.py` calcula solo 10 features reales y rellena con ceros hasta 16 (ver sección Features). **El padding NO es borrable**: el pkl espera exactamente 16 inputs.
 
 **Issues conocidos:**
@@ -52,10 +54,13 @@ mma-stuff/
 ├── README.md                      # Entry point conciso (reescrito 2026-07-01)
 ├── Dockerfile                     # Imagen de la API (python:3.11-slim + libgomp1), deploy homelab 2026-09
 ├── compose.yaml                   # api (127.0.0.1:8000) + redis interno; data rw / models ro montados
-├── .dockerignore                  # Excluye .env, data/, models/, venv/, tasks/, .claude/, .collab/
+├── .dockerignore                  # Excluye .env, data/, models/, venv/, tasks/, .claude/, .agents/, .codex/, .collab/, tests/, *.md, caches
 ├── .collab/                       # Briefs y registros de delegación Muad'Dib → HalJordan (Codex)
 ├── README_LLM.md                  # Doc del sistema LLM
 ├── test_scraping.py               # Script manual de prueba del scraper
+├── docs/
+│   ├── auditoria-72/              # Auditoría del "72 %" del CV (2026-10-12): reporte, scripts y resultados reproducibles
+│   └── evaluacion-real/           # REPORTE.md generado por train_fight_model.py + check_dataset.py (calidad del dataset)
 ├── api/
 │   ├── main.py                    # Servidor FastAPI (toda la API + feature engineering, 703 LOC)
 │   ├── llm_client.py              # Cliente LLM con fallback OpenAI → Ollama
@@ -63,11 +68,19 @@ mma-stuff/
 │   └── .env                       # Variables de entorno (gitignored, NO commitear)
 ├── scripts/
 │   ├── data_collection.py         # MMADataCollector (scraping UFCStats + solver del challenge JS, 355 LOC)
-│   └── setup_dev_data.py          # Genera modelo dummy + CSV con 20 peleadores seed
+│   ├── setup_dev_data.py          # Genera modelo dummy + CSV con 20 peleadores seed
+│   ├── build_fight_dataset.py     # Dataset de peleas: cache HTML de UFCStats → data/fights.csv + fighters_static.csv (2026-11-05)
+│   ├── fight_features.py          # Features point-in-time por pelea (estado ANTES de cada combate) + current_snapshots
+│   ├── train_fight_model.py       # Entrena/evalúa el modelo real: split temporal, baselines, métricas, REPORTE.md
+│   └── predict_fight.py           # CLI: predice una pelea futura con models/real y el estado actual de ambos
 ├── data/
-│   └── fighters_complete.csv      # Base de datos de peleadores (~43 filas al 2026-09-26, crece con scraping; columna `next_fight_date` desde 2026-09-26)
+│   ├── fighters_complete.csv      # Base de datos de peleadores de la API (~43 filas al 2026-09-26, crece con scraping)
+│   ├── fights.csv                 # 8,974 peleas UFC 1994-03-11 → 2026-10-31 (una fila por pelea terminada; ganador listado primero)
+│   ├── fighters_static.csv        # 4,628 peleadores: altura, alcance, stance, récord actual, DOB
+│   └── ufcstats_raw/              # Cache HTML del scraper del dataset (gitignored, se regenera con red)
 ├── models/
-│   └── mma_prediction_model.pkl   # Modelo XGBoost (actualmente dummy)
+│   ├── mma_prediction_model.pkl   # Modelo XGBoost que usa la API (dummy)
+│   └── real/                      # Modelo real: fight_model.pkl, feature_columns.json, metrics.json, test_predictions.csv
 ├── frontend/
 │   ├── index.html                 # UI Fight Night (Tailwind CDN, Chart.js CDN, Font Awesome CDN)
 │   ├── index.js                   # Lógica del cliente, 700 LOC (autocompletado por corner, lookup UFCStats, sello de frescura + refresh, predict)
@@ -79,7 +92,9 @@ mma-stuff/
     ├── test_main_search.py        # 6 tests de _search_in_database (main.py) sin servidor ni Redis
     ├── test_main_csv.py           # 4 tests de _update_or_add_to_csv/_reload sobre un CSV temporal (CSV_PATH)
     ├── test_main_freshness.py     # 15 tests de _is_data_fresh / get_fighter_data(force_refresh) / _normalize_cache_key (sin servidor ni Redis)
-    └── fixtures/                  # HTML real de UFCStats: challenge, lista "R" recortada, perfil Rosas Jr.
+    ├── test_build_fight_dataset.py # 18 tests del scraper del dataset (parsers, cache atómica, reanudación), offline
+    ├── test_train_fight_model.py  # 5 tests del modelo real (point-in-time, orientación, split, artefactos, current_snapshots)
+    └── fixtures/                  # HTML real de UFCStats: challenge, lista "R" recortada, perfil Rosas Jr., evento Allen vs Duncan; CSV mini
 ```
 
 Borrados en el refactor 2026-07-01: `ARCHITECTURE.md`, `IMPLEMENTATION_SUMMARY.md`, `database_schema.sql`, `api/ml_system.py`, `scripts/deployment_setup.sh`, `dump.rdb`. No existen `data/fight_history.csv` ni `data/training_data.csv` (mencionados en versiones antiguas de esta doc).
@@ -206,6 +221,24 @@ UI rediseñada 2026-07-01 con el design system **Fight Night** (ver skill `mma-u
 
 Los IDs del DOM son contrato con `index.js` — la lista completa vive en la skill `mma-ui-theme` (reglas de compatibilidad).
 
+## Componente 5: Dataset y modelo real (2026-11-05)
+
+Construido en una noche de trabajo Muad'Dib ↔ HalJordan (plan y registro de rondas en `tasks/todo.md`, briefs en `.collab/briefs/real-fight-*.md`) tras la auditoría que demostró que el "72 %" era un literal. Objetivo: un porcentaje real, con intervalo y baselines, sin fugas de información.
+
+**Dataset (`scripts/build_fight_dataset.py`):**
+- Dos etapas: `fetch-*` descarga HTML a `data/ufcstats_raw/` (vía `MMADataCollector._get`: challenge + throttle global de 1 req/s; escritura atómica, solo páginas con `</html>`, reanudable) y `parse` lee SOLO la cache. `python scripts/build_fight_dataset.py all` = lista de eventos → ~795 páginas de evento → 26 páginas de peleadores → parse → ~2,800 perfiles (DOB, los de actividad más reciente primero) → parse. Una corrida completa son ~3,600 requests (~1 h); los eventos de los últimos 10 días se refrescan cada 6 h.
+- `data/fights.csv`: una fila por pelea TERMINADA (`result` ∈ `f1|draw|nc`; las `pending` se excluyen). **En UFCStats el ganador va listado primero (`f1`)**: cualquier modelo debe aleatorizar o duplicar la orientación. Columnas: evento (id, nombre, fecha ISO, lugar), `fight_id`, `bout_order` (0 = estelar), ids/nombres, `result`, `method`/`method_detail`, `round`, `time`, `total_seconds` (solo desde 2001-01-01, rounds de 5 min), `weight_class`, `title_fight`, `bonus`, y por peleador KD, golpes significativos, derribos e intentos de sumisión de ESA pelea.
+- `data/fighters_static.csv`: altura, peso, alcance, stance, récord de carrera ACTUAL (no histórico: no usarlo como feature) y `dob`.
+- Chequeo de calidad: `python docs/evaluacion-real/check_dataset.py` (duplicados, cobertura, DOB por año). Tests offline: `tests/test_build_fight_dataset.py` (18).
+
+**Features (`scripts/fight_features.py`):** `build_fight_features(fights, fighters)` recorre las peleas en orden cronológico (dentro de una noche, `bout_order` descendente: los torneos de los 90 quedan bien) y, para cada una, toma el snapshot de ambos peleadores ANTES de actualizar su estado: `ufc_fights/wins/losses/draws_nc`, `win_rate_smooth` = (wins+1)/(fights+2), `streak`, `last3_wins`, `finish_wins`, `finish_rate`, `finished_losses`, promedios por pelea de KD/golpes/derribos/sumisiones conectados y recibidos, `avg_fight_seconds`, `days_since_last_fight`, `is_debut`, `age_at_fight` (de `dob`), `height_cm`, `reach_cm`, stance one-hot, `opp_quality` (media del `win_rate_smooth` previo de sus rivales). Vector del modelo (37 columnas, `models/real/feature_columns.json`): diferencias A−B de todo eso + edad/altura/alcance crudas de ambos + `title_fight`, `is_womens`, `weight_lbs` (categoría). De `fighters_static.csv` solo se usan altura, alcance, stance y DOB. Draw/NC cuentan como pelea disputada sin W/L; solo cuentan peleas UFC del dataset (la primera observada se trata como debut). `current_snapshots(fights, fighters, ids, day)` da el estado al día `day` para predecir peleas futuras; `feature_row(a, b, title, weight_class)` arma el vector.
+
+**Entrenamiento y evaluación (`scripts/train_fight_model.py --fights data/fights.csv --fighters data/fighters_static.csv --out models/real`):** split por fecha con fechas completas en una sola partición: train ≈ 60 % (desde 1994), validación ≈ 20 % (solo para early stopping) y **test = último ~20 % de las peleas**; train duplicado con los lados invertidos, validación/test con orientación aleatoria 50/50 (seed 20261014); `XGBClassifier(n_estimators=2000, learning_rate=0.02, max_depth=4, min_child_weight=5, subsample=0.8, colsample_bytree=0.8, early_stopping_rounds=100)` + regresión logística de referencia (imputación por mediana y escalado ajustados solo en train) + 7 baselines en las MISMAS peleas (`siempre_f1`, clase mayoritaria de train, mejor `win_rate_smooth`, más victorias UFC, más joven, mayor racha, mayor alcance). Métricas: accuracy con IC 95 % de Wilson, log-loss, Brier, AUC, diferencia vs cada baseline con bootstrap pareado (B=10,000, seed 20261012) y McNemar exacto, calibración en 10 bins, importancias (`total_gain`), predicción simetrizada (p(A,B)+1−p(B,A))/2 y subconjunto "era moderna" (test ≥ 2024-01-01). Escribe `models/real/{fight_model.pkl, feature_columns.json, metrics.json, test_predictions.csv}` y `docs/evaluacion-real/REPORTE.md`. Tests: `tests/test_train_fight_model.py` (5).
+
+**Resultado (corrida final 2026-11-05 12:23, `models/real/metrics.json`):** 8,974 peleas, 8,817 evaluables (66 draws y 91 NC excluidos del entrenamiento/test). Train 5,283 (1994-03-11 → 2019-10-18), validación 1,766 (2019-10-26 → 2023-06-17), **test 1,768 (2023-06-24 → 2026-10-31): 64.0 % (1,132/1,768), IC 95 % de Wilson [61.8 %, 66.2 %]**, log-loss 0.645, Brier 0.227, AUC 0.683 (predicción simetrizada 64.6 %; era moderna ≥ 2024, n = 1,500: 63.9 %). Baselines en el MISMO test: `siempre_f1` 50.0 % (la orientación aleatoria funciona), mejor `win_rate_smooth` 60.5 %, más joven 60.0 %, mayor racha 57.7 %, mayor alcance 50.7 %, más victorias UFC 48.1 %; regresión logística 62.6 %. Diferencia del XGBoost (bootstrap pareado, McNemar exacto): +14.0 pp [+10.7, +17.2] sobre el azar (p < 0.0001); +3.5 pp [+1.1, +6.0] sobre mejor récord UFC (p = 0.006); +4.1 pp [+1.6, +6.5] sobre el más joven (p = 0.001); +1.5 pp [−0.5, +3.4] sobre la logística (p = 0.15, no significativo). Features con más ganancia: alcance (diff y crudos), edad, `win_rate_smooth`, golpes recibidos/conectados, derribos, calidad de rivales. DOB faltante en 1/1,768 peleas de test. **Lectura honesta:** mejor que el azar y mejor que las heurísticas simples de récord/edad/racha, con significancia; indistinguible de una logística con las mismas features; sin cuotas de apuestas en el repo no se puede comparar con el favorito del mercado (~66–68 % según la literatura). Sin DOB (corrida preliminar de las 11:35) daba 62.2 % [59.9, 64.4]: la edad aporta ~2 pp. Reporte completo en `docs/evaluacion-real/REPORTE.md`; calidad del dataset en `docs/evaluacion-real/check_dataset_final.txt`.
+
+**Predicción (`scripts/predict_fight.py "A" "B" [--date] [--title] [--weight-class] [--model models/real]`):** resuelve nombres en `fighters_static.csv` (exacto o substring único), reconstruye el estado de ambos con las peleas anteriores a `--date` (hoy por defecto) e imprime P(A gana) simetrizada con las dos orientaciones y la accuracy de test como referencia. No usar para apostar.
+
 ## Datos
 
 **`data/fighters_complete.csv`** — única fuente de datos de la API. Columnas:
@@ -279,7 +312,7 @@ MacBook ──HTTPS (tailnet)──> tailscale serve (homelab:443) ──> 127.0
 - Ubicación en el server: `~/apps/mma-stuff/` (sin venv/.git; `api/.env` copiado aparte con `chmod 600`).
 - Levantar/actualizar: `rsync` desde la Mac (sin `--delete`) + `docker compose up -d --build` en el server. Sin Ollama (qwen2.5:7b no cabe): LLM solo OpenAI.
 - Exposición: `tailscale serve --bg 8000` (NUNCA `funnel`, nunca puertos en `0.0.0.0`). URL: `https://homelab.<tailnet>.ts.net/ui/`.
-- Quién entra: policy del tailnet en `tasks/deploy/tailnet-policy.hujson` (grant por device: solo el MacBook → homelab tcp:443/22). Agregar un device = sumarlo a `hosts` y al `src` del grant.
+- Quién entra: policy del tailnet en `tasks/deploy/tailnet-policy.hujson` (grant por device: solo el MacBook → homelab tcp:443/22). Agregar un device = sumarlo a `hosts` y al `src` del grant. **El repo es público:** la policy y la evidencia llevan placeholders (`<MACBOOK_TAILSCALE_IP>`, `<HOMELAB_TAILSCALE_IP>`, `<tailnet>`), nunca IPs 100.x ni el nombre real del tailnet (2026-09-26); las IPs reales se completan solo en la consola de Tailscale. `verify_plan.sh` acepta cualquier listener en el rango CGNAT de Tailscale (100.64.0.0/10) en vez de la IP fija.
 - Prerrequisitos del server (sudo, los corre el owner): `tasks/deploy/mma_prereqs.sh` (Docker oficial, rsync, grupo docker, `tailscale set --operator=simon`, tapa sin suspender).
 - Healthchecks: redis con `redis-cli ping`; api sana solo si `models_loaded`, `fighters_count>0` y Redis responde (`depends_on: service_healthy`).
 - **Incidente 2026-09-26:** `api/.env` estaba trackeado en git y pusheado a `origin/main` (repo público). Se des-trackeó (`git rm --cached`, el archivo sigue en disco). Las credenciales de ese archivo deben rotarse; purgar el historial remoto es decisión del owner.
@@ -288,7 +321,7 @@ MacBook ──HTTPS (tailnet)──> tailscale serve (homelab:443) ──> 127.0
 ## Tests
 
 ```bash
-pytest tests/ -v                     # 67 tests: 18 del cliente LLM + 24 del scraper (offline, con fixtures) + 25 de main.py (búsqueda local, escritura del CSV, frescura/refresh/cache key)
+pytest tests/ -v                     # 90 tests: 18 del cliente LLM + 24 del scraper (offline, con fixtures) + 25 de main.py (búsqueda local, escritura del CSV, frescura/refresh/cache key) + 18 del scraper del dataset + 5 del modelo real
 python test_scraping.py              # prueba manual del scraper contra UFCStats (red real)
 ```
 
@@ -303,9 +336,11 @@ Los tests del LLM mockean OpenAI y aiohttp (pytest-asyncio + pytest-mock), inclu
 
 ## Trabajo Pendiente Prioritario
 
-1. **Entrenar un modelo real**: el pkl actual es dummy. Requiere construir un dataset de peleas históricas (no existe `training_data.csv`). Las 16 features objetivo e hiperparámetros de referencia están documentados al final de "Componente 3".
-2. **Cerrar la brecha de features**: `main.py` calcula 10 de 16 features; implementar los scores compuestos, forma reciente, calidad de oponentes y style matchup en el flujo de la API (junto con el punto 1).
+1. **Integrar el modelo real en la API**: `/predict` sigue usando el pkl dummy de 16 features. Hay que reemplazar `engineer_fight_features` por `fight_features.current_snapshots` + `feature_row` (37 columnas, estado al día desde `data/fights.csv`) y cargar `models/real/fight_model.pkl`; el frontend (key factors, chart) consume el mismo contrato de respuesta. El dataset se refresca con `python scripts/build_fight_dataset.py all`.
+2. **Comparar contra el favorito de las apuestas**: conseguir cuotas de cierre históricas (p. ej. un dataset público), emparejarlas por evento/fecha/nombres y evaluar en las mismas peleas de test con McNemar. Sin eso no se puede afirmar nada frente al mercado.
 3. Parametrizar uvicorn por variables de entorno en `python main.py` (hoy hardcodeado; Redis ya lee `REDIS_URL`).
+
+Resuelto 2026-11-05: dataset real de peleas + modelo evaluado honestamente (Componente 5); las "16 features objetivo" heredadas de `ml_system.py` quedan superadas por las 37 de `fight_features.py`.
 
 Resuelto 2026-09-26 (plan y evidencia en `tasks/todo.md`): scraper de UFCStats (challenge JS + parser de perfil + apellidos con sufijo), bloqueo del event loop por scraping síncrono dentro de `async def` (ahora threadpool + lock del CSV), `/search` con caracteres regex (500) y Redis caído (500), y búsqueda/carga de peleadores en la UI. Resuelto 2026-09-26 (noche): frescura de datos — el récord quedaba congelado 7 días aunque UFCStats actualizara (caso Raul Rosas Jr. la noche de su pelea vs Raoni Barcelos); ahora hay reglas de frescura, refresh forzado y cache versionada (plan y evidencia en `tasks/todo.md`).
 
@@ -393,5 +428,5 @@ Patrón de uso: las skills guardan el CÓMO (atemporal), `tasks/todo.md` guarda 
 
 - **Uso responsable:** las predicciones son para análisis/entretenimiento; el modelo actual es dummy y NO debe usarse para apuestas.
 - **Odds de apuestas:** nunca son input del modelo ML; solo comparación post-predicción para detectar value bets y validar contra el mercado.
-- **Scraping:** mantener rate limiting (`_throttle()`: ≥ 1 s entre requests consecutivos, global entre threads), scraping solo bajo demanda con frescura por reglas (piso 30 min, techo 24 h, re-scrape tras la pelea programada, refresh manual), y manejo de errores tolerante a cambios de HTML. UFCStats exige resolver un challenge JS (proof-of-work) que `_get` resuelve como lo haría un navegador; es uso personal de bajo volumen — no convertirlo en crawler masivo.
+- **Scraping:** mantener rate limiting (`_throttle()`: ≥ 1 s entre requests consecutivos, global entre threads), scraping solo bajo demanda con frescura por reglas (piso 30 min, techo 24 h, re-scrape tras la pelea programada, refresh manual), y manejo de errores tolerante a cambios de HTML. UFCStats exige resolver un challenge JS (proof-of-work) que `_get` resuelve como lo haría un navegador; es uso personal de bajo volumen — no convertirlo en crawler masivo. La construcción del dataset (`build_fight_dataset.py`, ~3,600 requests una sola vez, con cache reanudable) la autorizó el owner el 2026-11-05; no repetirla sin motivo (lo cacheado no se vuelve a pedir).
 - Siempre que cambien los archivos, actualiza este `CLAUDE.md`.

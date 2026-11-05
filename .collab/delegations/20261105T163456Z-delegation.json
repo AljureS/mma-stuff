@@ -1,0 +1,30 @@
+{
+  "base_sha": "c266997ac5e0d2e1c44da5a6db0b2bf9283e3c1c",
+  "exit_code": 0,
+  "last_message_file": "/Users/saidaljure/Documents/2026/mma-stuff/.collab/delegations/20261105T163456Z-last-message.md",
+  "stdout_log": "/Users/saidaljure/Documents/2026/mma-stuff/.collab/delegations/20261105T163456Z-stdout.log",
+  "sandbox": "read-only",
+  "model": null,
+  "effort": "high",
+  "resumed": false,
+  "files_changed": [
+    ".gitignore",
+    "scripts/build_fight_dataset.py",
+    "tasks/lessons.md",
+    "tasks/todo.md",
+    "tests/fixtures/ufcstats_event_allen_duncan.html",
+    "tests/test_build_fight_dataset.py",
+    ".collab/briefs/real-fight-dataset-review-r2.md",
+    ".collab/briefs/real-fight-dataset-review.md",
+    ".collab/briefs/real-fight-model-review.md",
+    ".collab/briefs/real-fight-model.md",
+    ".collab/delegations/20261105T162251Z-delegation.json",
+    ".collab/delegations/20261105T162251Z-last-message.md",
+    ".collab/delegations/20261105T163456Z-last-message.md",
+    "data/fighters_static.csv",
+    "data/fights.csv",
+    "docs/"
+  ],
+  "committed": false,
+  "note": "Codex's edits are uncommitted; review the diff, run the tests, then commit yourself."
+}
