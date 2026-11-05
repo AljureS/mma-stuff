@@ -1,0 +1,24 @@
+{
+  "base_sha": "c266997ac5e0d2e1c44da5a6db0b2bf9283e3c1c",
+  "exit_code": 0,
+  "last_message_file": "/Users/saidaljure/Documents/2026/mma-stuff-haljordan/.collab/delegations/20261105T162210Z-last-message.md",
+  "stdout_log": "/Users/saidaljure/Documents/2026/mma-stuff-haljordan/.collab/delegations/20261105T162210Z-stdout.log",
+  "sandbox": "workspace-write",
+  "model": null,
+  "effort": "high",
+  "resumed": false,
+  "files_changed": [
+    ".collab/delegations/20261105T162210Z-last-message.md",
+    "data/fighters_static.csv",
+    "data/fights_sample.csv",
+    "docs/",
+    "models/real_sample/",
+    "scripts/fight_features.py",
+    "scripts/train_fight_model.py",
+    "tests/fixtures/fighters_mini.csv",
+    "tests/fixtures/fights_mini.csv",
+    "tests/test_train_fight_model.py"
+  ],
+  "committed": false,
+  "note": "Codex's edits are uncommitted; review the diff, run the tests, then commit yourself."
+}

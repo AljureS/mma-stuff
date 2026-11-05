@@ -1,0 +1,7 @@
+fighter_id,height_cm,reach_cm,stance,dob,wins,losses,draws
+A,175,180,Orthodox,1995-05-01,99,0,0
+B,178,183,Southpaw,1994-05-01,0,99,0
+C,174,176,Switch,1993-05-01,12,4,1
+D,180,185,Orthodox,1992-05-01,15,3,0
+E,170,172,,1996-05-01,8,5,0
+F,177,181,Orthodox,,10,5,0

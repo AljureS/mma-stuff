@@ -1,0 +1,524 @@
+{
+  "fuentes": {
+    "fights": "data/fights.csv",
+    "fighters": "data/fighters_static.csv",
+    "fights_sha256": "3fc63fb2c2498b5e31973d2659b90a91d64e0deda54729c03bdfaf2887f5d250",
+    "fighters_sha256": "76e7fb21d456ddd61eeb5131e0fe8ab20715370046fff5ee0cfabe76047545cb",
+    "comando": "scripts/train_fight_model.py --fights data/fights.csv --fighters data/fighters_static.csv --out models/real",
+    "versiones": {
+      "python": "3.11.14",
+      "numpy": "1.24.3",
+      "pandas": "2.0.3",
+      "scikit-learn": "1.3.0",
+      "xgboost": "1.7.6",
+      "scipy": "1.15.3"
+    }
+  },
+  "sensibilidad_orden": {
+    "ganador_cambia_n": 83,
+    "accuracy_orden_invertido": 0.6464932126696833
+  },
+  "conteos": {
+    "filas_total": 8974,
+    "evaluables": 8817,
+    "draw": 66,
+    "nc": 91,
+    "pending": 0
+  },
+  "rango_fechas": {
+    "desde": "1994-03-11",
+    "hasta": "2026-10-31"
+  },
+  "particiones": {
+    "train": {
+      "desde": "1994-03-11",
+      "hasta": "2019-10-18",
+      "n": 5283
+    },
+    "validacion": {
+      "desde": "2019-10-26",
+      "hasta": "2023-06-17",
+      "n": 1766
+    },
+    "test": {
+      "desde": "2023-06-24",
+      "hasta": "2026-10-31",
+      "n": 1768
+    }
+  },
+  "cortes": {
+    "validacion_desde": "2019-10-26",
+    "test_desde": "2023-06-24"
+  },
+  "semillas": {
+    "orientacion": 20261014,
+    "bootstrap": 20261012,
+    "modelo": 42
+  },
+  "best_iteration": 321,
+  "test": {
+    "xgboost": {
+      "n": 1768,
+      "aciertos": 1132,
+      "accuracy": 0.6402714932126696,
+      "ic95_wilson": [
+        0.617619030176644,
+        0.6623157221855276
+      ],
+      "log_loss": 0.6454753156585655,
+      "brier": 0.22689778447495593,
+      "roc_auc": 0.6828932147171434,
+      "ic95_bootstrap_por_fecha": {
+        "ic95": [
+          0.6184575173775398,
+          0.6625070901871809
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "grupos": 145
+      }
+    },
+    "logistica": {
+      "n": 1768,
+      "aciertos": 1106,
+      "accuracy": 0.6255656108597285,
+      "ic95_wilson": [
+        0.6027566084272739,
+        0.6478301457033798
+      ],
+      "log_loss": 0.6469432840771063,
+      "brier": 0.22741944988418544,
+      "roc_auc": 0.6760994860875085,
+      "diff_vs_baseline": {
+        "diferencia": 0.014705882352941124,
+        "ic95_bootstrap": [
+          -0.004524886877828038,
+          0.0339366515837104
+        ],
+        "B": 10000,
+        "seed": 20261012
+      },
+      "mcnemar_exacto": {
+        "solo_a_acierta": 166,
+        "solo_b_acierta": 140,
+        "p_valor_exacto": 0.15284331671941775
+      }
+    },
+    "siempre_f1": {
+      "n": 1768,
+      "aciertos": 884,
+      "accuracy": 0.5,
+      "ic95_wilson": [
+        0.47671878370666554,
+        0.5232812162933345
+      ],
+      "log_loss": null,
+      "brier": null,
+      "roc_auc": null,
+      "diff_vs_baseline": {
+        "diferencia": 0.14027149321266963,
+        "ic95_bootstrap": [
+          0.10746606334841624,
+          0.17194570135746606
+        ],
+        "B": 10000,
+        "seed": 20261012
+      },
+      "mcnemar_exacto": {
+        "solo_a_acierta": 563,
+        "solo_b_acierta": 315,
+        "p_valor_exacto": 4.794056650547203e-17
+      }
+    },
+    "clase_mayoritaria": {
+      "n": 1768,
+      "aciertos": 884,
+      "accuracy": 0.5,
+      "ic95_wilson": [
+        0.47671878370666554,
+        0.5232812162933345
+      ],
+      "log_loss": null,
+      "brier": null,
+      "roc_auc": null,
+      "diff_vs_baseline": {
+        "diferencia": 0.14027149321266963,
+        "ic95_bootstrap": [
+          0.10746606334841624,
+          0.17194570135746606
+        ],
+        "B": 10000,
+        "seed": 20261012
+      },
+      "mcnemar_exacto": {
+        "solo_a_acierta": 563,
+        "solo_b_acierta": 315,
+        "p_valor_exacto": 4.794056650547203e-17
+      }
+    },
+    "mejor_win_rate_smooth": {
+      "n": 1768,
+      "aciertos": 1070,
+      "accuracy": 0.6052036199095022,
+      "ic95_wilson": [
+        0.5822143503413543,
+        0.6277367139302744
+      ],
+      "log_loss": null,
+      "brier": null,
+      "roc_auc": null,
+      "diff_vs_baseline": {
+        "diferencia": 0.03506787330316741,
+        "ic95_bootstrap": [
+          0.01074660633484159,
+          0.05995475113122173
+        ],
+        "B": 10000,
+        "seed": 20261012
+      },
+      "mcnemar_exacto": {
+        "solo_a_acierta": 273,
+        "solo_b_acierta": 211,
+        "p_valor_exacto": 0.00550427090327401
+      }
+    },
+    "mas_victorias_ufc": {
+      "n": 1768,
+      "aciertos": 851,
+      "accuracy": 0.4813348416289593,
+      "ic95_wilson": [
+        0.4581102847815061,
+        0.504640332847721
+      ],
+      "log_loss": null,
+      "brier": null,
+      "roc_auc": null,
+      "diff_vs_baseline": {
+        "diferencia": 0.15893665158371034,
+        "ic95_bootstrap": [
+          0.126131221719457,
+          0.19174208144796384
+        ],
+        "B": 10000,
+        "seed": 20261012
+      },
+      "mcnemar_exacto": {
+        "solo_a_acierta": 610,
+        "solo_b_acierta": 329,
+        "p_valor_exacto": 3.3664099748348374e-20
+      }
+    },
+    "mas_joven": {
+      "n": 1768,
+      "aciertos": 1060,
+      "accuracy": 0.5995475113122172,
+      "ic95_wilson": [
+        0.5765155347650092,
+        0.6221478378791127
+      ],
+      "log_loss": null,
+      "brier": null,
+      "roc_auc": null,
+      "diff_vs_baseline": {
+        "diferencia": 0.040723981900452455,
+        "ic95_bootstrap": [
+          0.01640271493212664,
+          0.06504524886877827
+        ],
+        "B": 10000,
+        "seed": 20261012
+      },
+      "mcnemar_exacto": {
+        "solo_a_acierta": 279,
+        "solo_b_acierta": 207,
+        "p_valor_exacto": 0.0012560310007701525
+      }
+    },
+    "mayor_racha": {
+      "n": 1768,
+      "aciertos": 1020,
+      "accuracy": 0.5769230769230769,
+      "ic95_wilson": [
+        0.5537516494626145,
+        0.5997609566714797
+      ],
+      "log_loss": null,
+      "brier": null,
+      "roc_auc": null,
+      "diff_vs_baseline": {
+        "diferencia": 0.06334841628959276,
+        "ic95_bootstrap": [
+          0.03506787330316741,
+          0.09162895927601811
+        ],
+        "B": 10000,
+        "seed": 20261012
+      },
+      "mcnemar_exacto": {
+        "solo_a_acierta": 373,
+        "solo_b_acierta": 261,
+        "p_valor_exacto": 9.90786140016767e-06
+      }
+    },
+    "mayor_alcance": {
+      "n": 1768,
+      "aciertos": 896,
+      "accuracy": 0.5067873303167421,
+      "ic95_wilson": [
+        0.48349353916230264,
+        0.5300516907907057
+      ],
+      "log_loss": null,
+      "brier": null,
+      "roc_auc": null,
+      "diff_vs_baseline": {
+        "diferencia": 0.13348416289592757,
+        "ic95_bootstrap": [
+          0.10294117647058831,
+          0.1634615384615385
+        ],
+        "B": 10000,
+        "seed": 20261012
+      },
+      "mcnemar_exacto": {
+        "solo_a_acierta": 509,
+        "solo_b_acierta": 273,
+        "p_valor_exacto": 2.4952447711526667e-17
+      }
+    }
+  },
+  "logistica_columnas_sin_datos_train": [],
+  "era_moderna_2024": {
+    "n": 1500,
+    "aciertos": 959,
+    "accuracy": 0.6393333333333333,
+    "ic95_wilson": [
+      0.6147051435988224,
+      0.6632496883738204
+    ],
+    "log_loss": 0.6448832961705854,
+    "brier": 0.2266542832799012,
+    "roc_auc": 0.6832101034846283
+  },
+  "simetrizada": {
+    "n": 1768,
+    "aciertos": 1142,
+    "accuracy": 0.6459276018099548,
+    "ic95_wilson": [
+      0.6233413638766663,
+      0.6678810801130124
+    ],
+    "log_loss": 0.6453828734651497,
+    "brier": 0.22684521885308212,
+    "roc_auc": 0.6835317663438505
+  },
+  "calibracion": {
+    "xgboost": [
+      {
+        "bin": 1,
+        "desde": 0.0,
+        "hasta": 0.1,
+        "n": 0,
+        "p_media": null,
+        "frecuencia_observada": null
+      },
+      {
+        "bin": 2,
+        "desde": 0.1,
+        "hasta": 0.2,
+        "n": 2,
+        "p_media": 0.19060847163200378,
+        "frecuencia_observada": 0.0
+      },
+      {
+        "bin": 3,
+        "desde": 0.2,
+        "hasta": 0.3,
+        "n": 64,
+        "p_media": 0.2666732668876648,
+        "frecuencia_observada": 0.25
+      },
+      {
+        "bin": 4,
+        "desde": 0.3,
+        "hasta": 0.4,
+        "n": 293,
+        "p_media": 0.35931119322776794,
+        "frecuencia_observada": 0.31399317406143346
+      },
+      {
+        "bin": 5,
+        "desde": 0.4,
+        "hasta": 0.5,
+        "n": 519,
+        "p_media": 0.4515446722507477,
+        "frecuencia_observada": 0.3988439306358382
+      },
+      {
+        "bin": 6,
+        "desde": 0.5,
+        "hasta": 0.6,
+        "n": 541,
+        "p_media": 0.5488100051879883,
+        "frecuencia_observada": 0.5693160813308688
+      },
+      {
+        "bin": 7,
+        "desde": 0.6,
+        "hasta": 0.7,
+        "n": 270,
+        "p_media": 0.6428841352462769,
+        "frecuencia_observada": 0.737037037037037
+      },
+      {
+        "bin": 8,
+        "desde": 0.7,
+        "hasta": 0.8,
+        "n": 73,
+        "p_media": 0.7382915019989014,
+        "frecuencia_observada": 0.7808219178082192
+      },
+      {
+        "bin": 9,
+        "desde": 0.8,
+        "hasta": 0.9,
+        "n": 5,
+        "p_media": 0.8114928007125854,
+        "frecuencia_observada": 0.8
+      },
+      {
+        "bin": 10,
+        "desde": 0.9,
+        "hasta": 1.0,
+        "n": 1,
+        "p_media": 0.92296302318573,
+        "frecuencia_observada": 1.0
+      }
+    ],
+    "logistica": [
+      {
+        "bin": 1,
+        "desde": 0.0,
+        "hasta": 0.1,
+        "n": 0,
+        "p_media": null,
+        "frecuencia_observada": null
+      },
+      {
+        "bin": 2,
+        "desde": 0.1,
+        "hasta": 0.2,
+        "n": 12,
+        "p_media": 0.15962937051928652,
+        "frecuencia_observada": 0.25
+      },
+      {
+        "bin": 3,
+        "desde": 0.2,
+        "hasta": 0.3,
+        "n": 123,
+        "p_media": 0.2584142724368319,
+        "frecuencia_observada": 0.2926829268292683
+      },
+      {
+        "bin": 4,
+        "desde": 0.3,
+        "hasta": 0.4,
+        "n": 320,
+        "p_media": 0.3575822122266429,
+        "frecuencia_observada": 0.315625
+      },
+      {
+        "bin": 5,
+        "desde": 0.4,
+        "hasta": 0.5,
+        "n": 441,
+        "p_media": 0.45265229886009417,
+        "frecuencia_observada": 0.4467120181405896
+      },
+      {
+        "bin": 6,
+        "desde": 0.5,
+        "hasta": 0.6,
+        "n": 421,
+        "p_media": 0.5499458029518297,
+        "frecuencia_observada": 0.5463182897862233
+      },
+      {
+        "bin": 7,
+        "desde": 0.6,
+        "hasta": 0.7,
+        "n": 315,
+        "p_media": 0.6430723879369749,
+        "frecuencia_observada": 0.6761904761904762
+      },
+      {
+        "bin": 8,
+        "desde": 0.7,
+        "hasta": 0.8,
+        "n": 121,
+        "p_media": 0.7396041258585434,
+        "frecuencia_observada": 0.768595041322314
+      },
+      {
+        "bin": 9,
+        "desde": 0.8,
+        "hasta": 0.9,
+        "n": 15,
+        "p_media": 0.8277451985516107,
+        "frecuencia_observada": 0.7333333333333333
+      },
+      {
+        "bin": 10,
+        "desde": 0.9,
+        "hasta": 1.0,
+        "n": 0,
+        "p_media": null,
+        "frecuencia_observada": null
+      }
+    ]
+  },
+  "importancia_total_gain": {
+    "reach_cm_diff": 11295.9111328125,
+    "reach_cm_a": 8359.3505859375,
+    "reach_cm_b": 8178.74462890625,
+    "age_at_fight_diff": 4684.91064453125,
+    "win_rate_smooth_diff": 3286.0966796875,
+    "avg_str_absorbed_diff": 2843.818115234375,
+    "age_at_fight_b": 2669.071533203125,
+    "age_at_fight_a": 2463.00048828125,
+    "avg_str_landed_diff": 2337.1796875,
+    "avg_td_landed_diff": 2219.1201171875,
+    "opp_quality_diff": 2059.0048828125,
+    "ufc_wins_diff": 1990.7958984375,
+    "avg_td_absorbed_diff": 1291.262451171875,
+    "days_since_last_fight_diff": 1277.62353515625,
+    "avg_fight_seconds_diff": 1195.70361328125,
+    "avg_kd_absorbed_diff": 1046.29345703125,
+    "finish_wins_diff": 851.4078369140625,
+    "finish_rate_diff": 827.9124145507812,
+    "ufc_fights_diff": 798.6652221679688,
+    "stance_other_diff": 740.5413208007812,
+    "avg_sub_att_diff": 727.7369384765625,
+    "height_cm_a": 618.360595703125,
+    "streak_diff": 610.286376953125,
+    "height_cm_b": 587.7092895507812,
+    "ufc_losses_diff": 562.3670654296875,
+    "finished_losses_diff": 510.65533447265625,
+    "avg_kd_landed_diff": 476.76837158203125,
+    "weight_lbs": 456.5896301269531,
+    "height_cm_diff": 456.3349304199219,
+    "stance_southpaw_diff": 443.6963806152344,
+    "last3_wins_diff": 359.202880859375,
+    "is_debut_diff": 205.8337860107422,
+    "stance_orthodox_diff": 128.3918914794922,
+    "title_fight": 80.09587097167969,
+    "is_womens": 68.33145141601562,
+    "ufc_draws_nc_diff": 40.88007354736328,
+    "stance_switch_diff": 5.284592151641846
+  },
+  "faltantes": {
+    "dob_test_n": 1,
+    "dob_test_fraccion": 0.0005656108597285068
+  }
+}

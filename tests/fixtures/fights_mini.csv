@@ -1,0 +1,15 @@
+event_id,event_date,fight_id,bout_order,f1_id,f2_id,result,method,total_seconds,weight_class,title_fight,f1_kd,f2_kd,f1_str,f2_str,f1_td,f2_td,f1_sub,f2_sub
+e01,2024-01-06,b01,0,A,B,f1,KO/TKO,120,Lightweight,0,1,0,10,5,0,0,0,0
+e02,2024-02-03,b02,0,A,C,draw,DRAW,900,Lightweight,0,0,0,20,20,1,1,0,0
+e03,2024-03-02,b03,0,A,D,f2,SUB,300,Lightweight,0,0,0,5,15,0,2,0,1
+e04,2024-04-06,b04,0,A,E,nc,NC,180,Lightweight,0,0,0,8,7,0,0,0,0
+e05,2024-05-04,b05,0,A,F,f1,U-DEC,900,Lightweight,0,0,0,40,30,0,0,0,0
+e06,2024-06-01,b06,0,A,B,pending,,0,Lightweight,0,,,,,,,,
+e07,2024-07-06,b07,0,B,C,f1,U-DEC,900,Lightweight,0,0,0,25,21,0,0,0,0
+e08,2024-08-03,b08,0,D,E,f1,KO/TKO,100,Lightweight,0,1,0,8,2,0,0,0,0
+e09,2024-09-07,b09,0,F,B,f1,U-DEC,900,Lightweight,0,0,0,31,22,0,0,0,0
+e10,2024-10-05,b10,0,C,E,f1,SUB,450,Lightweight,0,0,0,17,10,1,0,2,0
+e11,2024-11-02,b11,0,D,F,f1,U-DEC,900,Lightweight,0,0,0,40,38,0,0,0,0
+e12,2024-12-07,b12,0,B,E,f2,KO/TKO,240,Lightweight,0,0,1,12,20,0,0,0,0
+e13,2025-01-04,b13,0,A,C,f1,U-DEC,900,Lightweight,0,0,0,35,30,1,0,0,0
+e14,2025-02-01,b14,0,F,D,f2,U-DEC,900,Lightweight,0,0,0,20,31,0,2,0,0
