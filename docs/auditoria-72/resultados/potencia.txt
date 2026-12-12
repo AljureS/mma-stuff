@@ -1,0 +1,17 @@
+alpha=0.05 (dos colas), potencia=0.80
+  distinguir 0.7200 de 0.67: n >= 676 peleas de test
+  distinguir 0.7200 de 0.66: n >= 475 peleas de test
+  distinguir 0.7200 de 0.68: n >= 1044 peleas de test
+  distinguir 0.7200 de 0.50: n >= 39 peleas de test
+  distinguir 0.5652 de 0.50: n >= 460 peleas de test
+
+Anchura del IC 95 % de Wilson con accuracy ~0.72:
+  n=   23: [0.535, 0.875]  (±17.0 pp)
+  n=  100: [0.625, 0.799]  (±8.7 pp)
+  n=  200: [0.654, 0.778]  (±6.2 pp)
+  n=  500: [0.679, 0.758]  (±3.9 pp)
+  n= 1000: [0.691, 0.747]  (±2.8 pp)
+  n= 2000: [0.700, 0.739]  (±2.0 pp)
+
+Nota: contra el favorito EN LAS MISMAS peleas la prueba correcta es pareada (McNemar); su n depende de la
+fracción de peleas en que modelo y favorito discrepan, que sin cuotas no se puede estimar.

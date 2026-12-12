@@ -17,6 +17,7 @@ from dotenv import load_dotenv
 from pathlib import Path
 import sys
 from starlette.concurrency import run_in_threadpool
+from contextlib import asynccontextmanager
 
 # Add scripts directory to path for data_collection
 sys.path.append(str(Path(__file__).parent.parent / 'scripts'))
@@ -45,10 +46,18 @@ def _float_env(name: str, default: float) -> float:
 FIGHTER_MAX_AGE_HOURS = _float_env('FIGHTER_MAX_AGE_HOURS', 24.0)
 FIGHTER_MIN_RECHECK_MINUTES = _float_env('FIGHTER_MIN_RECHECK_MINUTES', 30.0)
 
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Cargar modelos y datos antes de aceptar requests"""
+    await load_models()
+    yield
+
+
 app = FastAPI(
     title="MMA Fight Prediction API",
     description="API para predicciones de peleas de MMA usando ML + LLM",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 FRONTEND_DIR = Path(__file__).parent.parent / "frontend"
@@ -113,7 +122,6 @@ class FighterStatsResponse(BaseModel):
     next_fight_date: Optional[str] = None
     data_age_seconds: Optional[float] = None
 
-@app.on_event("startup")
 async def load_models():
     """Cargar modelos y datos al iniciar la aplicación"""
     global prediction_model, fighter_database, llm_client
@@ -229,7 +237,7 @@ async def predict_fight(request: FightPredictionRequest):
         
         # Cache result for 1 hour
         try:
-            await run_in_threadpool(redis_client.setex, cache_key, 3600, response.json())
+            await run_in_threadpool(redis_client.setex, cache_key, 3600, response.model_dump_json())
         except redis.RedisError as e:
             logger.warning("Redis cache write failed: %s", e)
         
@@ -505,8 +513,9 @@ def _update_or_add_to_csv(fighter_data: Dict):
     # Agregar timestamp
     fighter_data['last_updated'] = datetime.now().isoformat()
 
-    # Leer CSV actual
-    df = pd.read_csv(csv_path)
+    # Leer CSV actual. Todo como object: pandas 3 no hace upcast y un string en una columna
+    # toda vacía (float64 inferido, p. ej. next_fight_date) lanzaría TypeError.
+    df = pd.read_csv(csv_path, dtype=object)
     if 'next_fight_date' not in df.columns:
         df['next_fight_date'] = None
 

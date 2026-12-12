@@ -68,6 +68,17 @@ def test_update_existing_fighter_clears_next_fight_date(csv_path):
     assert pd.isna(row['next_fight_date'])
 
 
+def test_update_existing_fighter_sets_date_on_all_empty_column(csv_path):
+    # Con la columna toda vacía, pandas la infiere float64 y pandas 3 no hace upcast al asignar un string.
+    df = pd.read_csv(csv_path)
+    df['next_fight_date'] = float('nan')
+    df.to_csv(csv_path, index=False)
+
+    main._update_or_add_to_csv({'name': 'Jon Jones', 'next_fight_date': '2026-12-05'})
+
+    assert pd.read_csv(csv_path).iloc[0]['next_fight_date'] == '2026-12-05'
+
+
 def test_reload_reads_the_configured_path(csv_path):
     main._reload_fighter_database()
     assert list(main.fighter_database.name) == ['Jon Jones']

@@ -1,0 +1,536 @@
+{
+  "fuentes": {
+    "csv": "data/fighters_complete.csv",
+    "csv_sha256": "25c4c10d7e10384a8553211b6be2e8653c84de8951a4a311f023d8f5a8904b56",
+    "pkl_sha256": "78e3fac88c19cf908b4326e57bfa56225957b036e7ca92e33955ebf661b34473",
+    "main_py_sha256": "29c1a9724febe744e20acfbe62d1fe1ab6952c22fb2ba72dbd9f613984b5b709",
+    "engineer_fight_features": "api/main.py:547-618",
+    "head": "c266997ac5e0d2e1c44da5a6db0b2bf9283e3c1c"
+  },
+  "parseo": {
+    "filas_csv": 43,
+    "sin_historial": [],
+    "lados_parseados": 527,
+    "formatos": {
+      "viejo": 492,
+      "nuevo": 35
+    },
+    "valores_result": {
+      "next": 32,
+      "win": 380,
+      "loss": 142,
+      "nc": 3,
+      "draw": 2
+    },
+    "no_parseables": [],
+    "lados_con_oponente_en_csv": 47,
+    "peleas_unicas": 25
+  },
+  "excluidas": [
+    {
+      "fecha": "2024-06-29",
+      "A": "Charles Jourdain",
+      "B": "Jean Silva",
+      "motivo": "solo en el historial de Charles Jourdain; el snapshot de Jean Silva (2026-01-24) es posterior a la pelea y no la incluye -> posible homónimo o dato faltante. Jean Silva en el CSV: récord 19-12-3, 1 pelea(s) listada(s): [('2005-07-17', 'Takanori Gomi', 'loss')]"
+    },
+    {
+      "fecha": "2024-07-13",
+      "A": "Drew Dober",
+      "B": "Jean Silva",
+      "motivo": "solo en el historial de Drew Dober; el snapshot de Jean Silva (2026-01-24) es posterior a la pelea y no la incluye -> posible homónimo o dato faltante. Jean Silva en el CSV: récord 19-12-3, 1 pelea(s) listada(s): [('2005-07-17', 'Takanori Gomi', 'loss')]"
+    }
+  ],
+  "diagnosticos": {
+    "peleas_evaluables": 23,
+    "peleas_con_ambos_lados": 22,
+    "peleas_donde_algun_snapshot_incluye_la_pelea(fuga_de_record)": 23,
+    "peleas_con_stats_default_en_ambos": 17,
+    "acuerdo_modelo_a_vs_regla_sintetica_1[x0+x3>0]": 0.8695652173913043,
+    "predicciones_que_cambian_entre_a_y_b": 0,
+    "predicciones_que_cambian_con_title_fight=True": 0,
+    "antisimetria_max_|p(A,B)+p(B,A)-1|": 0.26682084798812866,
+    "peleas_donde_cambia_el_ganador_al_invertir_el_orden": 4,
+    "features_fuera_de_±3_(soporte_de_entrenamiento_N(0,1))": {
+      "height_diff": {
+        "min": -12.700000000000017,
+        "max": 7.6200000000000045,
+        "fraccion_|x|>3": 0.5652173913043478
+      },
+      "reach_diff": {
+        "min": -12.699999999999989,
+        "max": 12.699999999999989,
+        "fraccion_|x|>3": 0.6086956521739131
+      },
+      "age_diff": {
+        "min": -9.0,
+        "max": 18.0,
+        "fraccion_|x|>3": 0.13043478260869565
+      },
+      "win_rate_diff": {
+        "min": -0.3513513513513513,
+        "max": 0.17532467532467533,
+        "fraccion_|x|>3": 0.0
+      },
+      "experience_diff": {
+        "min": -17.0,
+        "max": 14.0,
+        "fraccion_|x|>3": 0.8260869565217391
+      },
+      "striking_accuracy_diff": {
+        "min": -17.0,
+        "max": 9.0,
+        "fraccion_|x|>3": 0.13043478260869565
+      },
+      "striking_defense_diff": {
+        "min": -7.0,
+        "max": 12.0,
+        "fraccion_|x|>3": 0.2608695652173913
+      },
+      "takedown_accuracy_diff": {
+        "min": -23.0,
+        "max": 78.0,
+        "fraccion_|x|>3": 0.2608695652173913
+      },
+      "takedown_defense_diff": {
+        "min": -25.0,
+        "max": 62.0,
+        "fraccion_|x|>3": 0.2608695652173913
+      },
+      "title_fight": {
+        "min": 0.0,
+        "max": 0.0,
+        "fraccion_|x|>3": 0.0
+      }
+    },
+    "empates_en_regla_mejor_record_previo": 1,
+    "balance_orientacion_alfabetica": {
+      "A_gana": 8,
+      "n": 23,
+      "p_binomial_2colas_vs_0.5": 0.21003961563110352
+    },
+    "sensibilidad_al_orden_modelo_a": {
+      "acc_orden_alfabetico(A primero)": 0.5652173913043478,
+      "acc_orden_invertido(B primero)": 0.4782608695652174,
+      "acc_esperada_con_orden_al_azar": 0.5217391304347826
+    },
+    "regla_gana_el_mas_alto(diagnostico, no es linea base pedida)": {
+      "peleas_con_misma_altura": 6,
+      "acc_en_peleas_con_distinta_altura": 0.47058823529411764,
+      "n_distinta_altura": 17,
+      "acuerdo_con_modelo_a_en_peleas_con_distinta_altura": 1.0
+    },
+    "valores_distintos_de_p_a": [
+      0.186,
+      0.195,
+      0.229,
+      0.257,
+      0.367,
+      0.43,
+      0.75,
+      0.756,
+      0.759,
+      0.764,
+      0.812,
+      0.813
+    ],
+    "bootstrap_modelo_a_vs_moneda": {
+      "log_loss_menos_ln2_ic95": [
+        -0.12970037165710335,
+        0.39283293664231916
+      ],
+      "brier_menos_0.25_ic95": [
+        -0.06229251921174464,
+        0.16396027535875327
+      ],
+      "auc_ic95": [
+        0.17691176470588238,
+        0.7304015837104072
+      ],
+      "B": 10000,
+      "remuestras_validas_auc": 10000
+    }
+  },
+  "todas": {
+    "subconjunto": "todas las peleas evaluables",
+    "n": 23,
+    "fechas": [
+      "2016-02-27",
+      "2026-09-26"
+    ],
+    "balance_y(A gana)": 0.34782608695652173,
+    "modelo_a_csv_tal_cual": {
+      "n": 23,
+      "aciertos": 13,
+      "accuracy": 0.5652173913043478,
+      "ic95_wilson": [
+        0.3681137508501646,
+        0.743653646743258
+      ],
+      "log_loss": 0.8265902965768358,
+      "brier": 0.3018633421605774,
+      "roc_auc": 0.4416666666666667
+    },
+    "modelo_b_record_previo": {
+      "n": 23,
+      "aciertos": 13,
+      "accuracy": 0.5652173913043478,
+      "ic95_wilson": [
+        0.3681137508501646,
+        0.743653646743258
+      ],
+      "log_loss": 0.8288131379133243,
+      "brier": 0.3026333874715483,
+      "roc_auc": 0.4041666666666667
+    },
+    "referencia_p_constante_0.5": {
+      "log_loss": 0.6931471805599453,
+      "brier": 0.25,
+      "roc_auc": 0.5
+    },
+    "lineas_base": {
+      "siempre_A_alfabetico": {
+        "n": 23,
+        "aciertos": 8,
+        "accuracy": 0.34782608695652173,
+        "ic95_wilson": [
+          0.1881127593879773,
+          0.55109664622737
+        ]
+      },
+      "mejor_record_previo": {
+        "n": 23,
+        "aciertos": 12,
+        "accuracy": 0.5217391304347826,
+        "ic95_wilson": [
+          0.32962737336427406,
+          0.7076284258335335
+        ]
+      },
+      "mejor_record_actual_CON_FUGA": {
+        "n": 23,
+        "aciertos": 14,
+        "accuracy": 0.6086956521739131,
+        "ic95_wilson": [
+          0.4078552239138171,
+          0.7784237720752205
+        ]
+      },
+      "clase_mayoritaria": {
+        "n": 23,
+        "aciertos": 15,
+        "accuracy": 0.6521739130434783,
+        "ic95_wilson": [
+          0.44890335377263,
+          0.8118872406120227
+        ],
+        "clase": 0
+      }
+    },
+    "diferencias": {
+      "modelo_a_menos_siempre_A_alfabetico": {
+        "diferencia": 0.21739130434782605,
+        "ic95_bootstrap": [
+          -0.13043478260869562,
+          0.5652173913043478
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "mcnemar": {
+          "solo_a_acierta": 11,
+          "solo_b_acierta": 6,
+          "p_valor_exacto": 0.332305908203125
+        }
+      },
+      "modelo_a_menos_mejor_record_previo": {
+        "diferencia": 0.04347826086956519,
+        "ic95_bootstrap": [
+          -0.21739130434782605,
+          0.3043478260869565
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "mcnemar": {
+          "solo_a_acierta": 5,
+          "solo_b_acierta": 4,
+          "p_valor_exacto": 1.0
+        }
+      },
+      "modelo_a_menos_mejor_record_actual_CON_FUGA": {
+        "diferencia": -0.0434782608695653,
+        "ic95_bootstrap": [
+          -0.3043478260869565,
+          0.21739130434782605
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "mcnemar": {
+          "solo_a_acierta": 4,
+          "solo_b_acierta": 5,
+          "p_valor_exacto": 1.0
+        }
+      },
+      "modelo_a_menos_clase_mayoritaria": {
+        "diferencia": -0.08695652173913049,
+        "ic95_bootstrap": [
+          -0.30434782608695654,
+          0.13043478260869562
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "mcnemar": {
+          "solo_a_acierta": 2,
+          "solo_b_acierta": 4,
+          "p_valor_exacto": 0.6875
+        }
+      },
+      "modelo_b_menos_siempre_A_alfabetico": {
+        "diferencia": 0.21739130434782605,
+        "ic95_bootstrap": [
+          -0.13043478260869562,
+          0.5652173913043478
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "mcnemar": {
+          "solo_a_acierta": 11,
+          "solo_b_acierta": 6,
+          "p_valor_exacto": 0.332305908203125
+        }
+      },
+      "modelo_b_menos_mejor_record_previo": {
+        "diferencia": 0.04347826086956519,
+        "ic95_bootstrap": [
+          -0.21739130434782605,
+          0.3043478260869565
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "mcnemar": {
+          "solo_a_acierta": 5,
+          "solo_b_acierta": 4,
+          "p_valor_exacto": 1.0
+        }
+      },
+      "modelo_b_menos_mejor_record_actual_CON_FUGA": {
+        "diferencia": -0.0434782608695653,
+        "ic95_bootstrap": [
+          -0.3043478260869565,
+          0.21739130434782605
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "mcnemar": {
+          "solo_a_acierta": 4,
+          "solo_b_acierta": 5,
+          "p_valor_exacto": 1.0
+        }
+      },
+      "modelo_b_menos_clase_mayoritaria": {
+        "diferencia": -0.08695652173913049,
+        "ic95_bootstrap": [
+          -0.30434782608695654,
+          0.13043478260869562
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "mcnemar": {
+          "solo_a_acierta": 2,
+          "solo_b_acierta": 4,
+          "p_valor_exacto": 0.6875
+        }
+      }
+    }
+  },
+  "ultimo_20pct_por_fecha": {
+    "subconjunto": "últimas 5 por fecha (train = primeras 18)",
+    "n": 5,
+    "fechas": [
+      "2025-01-18",
+      "2026-09-26"
+    ],
+    "balance_y(A gana)": 0.2,
+    "modelo_a_csv_tal_cual": {
+      "n": 5,
+      "aciertos": 3,
+      "accuracy": 0.6,
+      "ic95_wilson": [
+        0.2307242812760128,
+        0.882379225767352
+      ],
+      "log_loss": 0.826019198676595,
+      "brier": 0.30178455925531655,
+      "roc_auc": 0.0
+    },
+    "modelo_b_record_previo": {
+      "n": 5,
+      "aciertos": 3,
+      "accuracy": 0.6,
+      "ic95_wilson": [
+        0.2307242812760128,
+        0.882379225767352
+      ],
+      "log_loss": 0.8260839929038623,
+      "brier": 0.3018074669259676,
+      "roc_auc": 0.0
+    },
+    "referencia_p_constante_0.5": {
+      "log_loss": 0.6931471805599453,
+      "brier": 0.25,
+      "roc_auc": 0.5
+    },
+    "lineas_base": {
+      "siempre_A_alfabetico": {
+        "n": 5,
+        "aciertos": 1,
+        "accuracy": 0.2,
+        "ic95_wilson": [
+          0.03622410863243014,
+          0.6244653702374747
+        ]
+      },
+      "mejor_record_previo": {
+        "n": 5,
+        "aciertos": 1,
+        "accuracy": 0.2,
+        "ic95_wilson": [
+          0.03622410863243014,
+          0.6244653702374747
+        ]
+      },
+      "mejor_record_actual_CON_FUGA": {
+        "n": 5,
+        "aciertos": 2,
+        "accuracy": 0.4,
+        "ic95_wilson": [
+          0.11762077423264783,
+          0.769275718723987
+        ]
+      },
+      "clase_mayoritaria": {
+        "n": 5,
+        "aciertos": 4,
+        "accuracy": 0.8,
+        "ic95_wilson": [
+          0.37553462976252533,
+          0.9637758913675698
+        ],
+        "clase": 0
+      }
+    },
+    "diferencias": {
+      "modelo_a_menos_siempre_A_alfabetico": {
+        "diferencia": 0.39999999999999997,
+        "ic95_bootstrap": [
+          -0.39999999999999997,
+          1.0
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "mcnemar": {
+          "solo_a_acierta": 3,
+          "solo_b_acierta": 1,
+          "p_valor_exacto": 0.625
+        }
+      },
+      "modelo_a_menos_mejor_record_previo": {
+        "diferencia": 0.39999999999999997,
+        "ic95_bootstrap": [
+          0.0,
+          0.8
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "mcnemar": {
+          "solo_a_acierta": 2,
+          "solo_b_acierta": 0,
+          "p_valor_exacto": 0.5
+        }
+      },
+      "modelo_a_menos_mejor_record_actual_CON_FUGA": {
+        "diferencia": 0.19999999999999996,
+        "ic95_bootstrap": [
+          0.0,
+          0.6000000000000001
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "mcnemar": {
+          "solo_a_acierta": 1,
+          "solo_b_acierta": 0,
+          "p_valor_exacto": 1.0
+        }
+      },
+      "modelo_a_menos_clase_mayoritaria": {
+        "diferencia": -0.20000000000000007,
+        "ic95_bootstrap": [
+          -0.6000000000000001,
+          0.0
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "mcnemar": {
+          "solo_a_acierta": 0,
+          "solo_b_acierta": 1,
+          "p_valor_exacto": 1.0
+        }
+      },
+      "modelo_b_menos_siempre_A_alfabetico": {
+        "diferencia": 0.39999999999999997,
+        "ic95_bootstrap": [
+          -0.39999999999999997,
+          1.0
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "mcnemar": {
+          "solo_a_acierta": 3,
+          "solo_b_acierta": 1,
+          "p_valor_exacto": 0.625
+        }
+      },
+      "modelo_b_menos_mejor_record_previo": {
+        "diferencia": 0.39999999999999997,
+        "ic95_bootstrap": [
+          0.0,
+          0.8
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "mcnemar": {
+          "solo_a_acierta": 2,
+          "solo_b_acierta": 0,
+          "p_valor_exacto": 0.5
+        }
+      },
+      "modelo_b_menos_mejor_record_actual_CON_FUGA": {
+        "diferencia": 0.19999999999999996,
+        "ic95_bootstrap": [
+          0.0,
+          0.6000000000000001
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "mcnemar": {
+          "solo_a_acierta": 1,
+          "solo_b_acierta": 0,
+          "p_valor_exacto": 1.0
+        }
+      },
+      "modelo_b_menos_clase_mayoritaria": {
+        "diferencia": -0.20000000000000007,
+        "ic95_bootstrap": [
+          -0.6000000000000001,
+          0.0
+        ],
+        "B": 10000,
+        "seed": 20261012,
+        "mcnemar": {
+          "solo_a_acierta": 0,
+          "solo_b_acierta": 1,
+          "p_valor_exacto": 1.0
+        }
+      }
+    }
+  },
+  "nota_clase_mayoritaria": "En \"todas\", la clase mayoritaria se calcula sobre las mismas peleas (optimista para la línea base). En el split temporal se calcula con las primeras 80 % por fecha."
+}

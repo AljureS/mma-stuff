@@ -16,7 +16,7 @@ Sistema de predicción de peleas de MMA: una API FastAPI que compara las estadí
 Proyecto en **fase de desarrollo/prototipo**, tras el **refactor de limpieza 2026-07-01** (ver `tasks/todo.md`): se eliminaron ~1,600 LOC de código muerto/placeholder (ml_system.py, deployment_setup.sh, database_schema.sql, endpoints falsos, 8 dependencias sin uso) y se corrigieron los bugs de cache key y del buscador.
 
 **Implementado y funcional:**
-- API FastAPI (`api/main.py`, 703 LOC) con cache Redis (key normalizada y versionada por `last_updated`, best-effort) y validación Pydantic — 5 endpoints reales + frontend estático en `/ui`. **Fix de concurrencia 2026-09-26:** el scraping (`requests` síncrono) corre en el threadpool de Starlette y para ambos peleadores en paralelo; antes se ejecutaba dentro de los handlers `async def` y congelaba TODO el servidor (la búsqueda del otro corner incluida) mientras duraba.
+- API FastAPI (`api/main.py`, 712 LOC) con cache Redis (key normalizada y versionada por `last_updated`, best-effort) y validación Pydantic — 5 endpoints reales + frontend estático en `/ui`. **Fix de concurrencia 2026-09-26:** el scraping (`requests` síncrono) corre en el threadpool de Starlette y para ambos peleadores en paralelo; antes se ejecutaba dentro de los handlers `async def` y congelaba TODO el servidor (la búsqueda del otro corner incluida) mientras duraba.
 - Cliente LLM con fallback OpenAI → Ollama, reintentos, circuit breakers (`api/llm_client.py`) + 18 tests unitarios. Desde 2026-09-26 el default es `gpt-6-luna`, con `reasoning_effort="none"` explícito.
 - Scraping automático de UFCStats cuando un peleador no existe en el CSV, sus datos superan `FIGHTER_MAX_AGE_HOURS` (24 h), ya pasó su próxima pelea registrada (`next_fight_date` < hoy) o se pide `refresh=true` (`get_fighter_data` en `main.py` → `MMADataCollector.search_and_scrape_fighter`; reglas de frescura 2026-09-26 noche, antes 7 días fijos y sin forma de refrescar: el récord de Raul Rosas Jr. quedaba congelado aunque UFCStats lo actualizara). **Arreglado 2026-09-26:** el collector resuelve el challenge JS anti-bot de UFCStats (proof-of-work sha256 + `POST /__c`, cookie `_fmc`), busca por apellido ignorando sufijos (Jr./Sr./III), prefiere el match exacto y parsea stats REALES del perfil (Str. Acc./Def., TD Acc./Def., edad desde DOB). Antes devolvía 0 filas y el parser de perfil nunca funcionó (todos los peleadores tenían stats default).
 - Frontend HTML/JS/Tailwind que consume la API (rediseño Fight Night 2026-07; autocompletado por corner + fallback "Buscar en UFCStats" + errores inline 2026-09-26; sello "Datos de UFCStats: hace X" + botón "Actualizar" por corner 2026-09-26 noche)
@@ -30,6 +30,7 @@ Proyecto en **fase de desarrollo/prototipo**, tras el **refactor de limpieza 202
 **Issues conocidos:**
 - Los 37 peleadores sembrados antes del 2026-09-26 tienen stats default (50/55/40/70, edad 30) en el CSV: se reemplazan por stats reales la primera vez que se piden (están stale → re-scrape automático).
 - Uvicorn (`0.0.0.0:8000`) sigue hardcodeado en `python main.py` (no lee `API_HOST`/`API_PORT`). Redis ya lee `REDIS_URL` (2026-09-26).
+- `docs/auditoria-72/run_all.sh` declara el stack viejo (Python 3.11, xgboost 1.7.6) y registra el sha256 del pkl original: desde la actualización del 2026-11-09 correrlo con `venv/` ya no reproduce ese entorno y reescribe sus resultados.
 
 **Eliminado en el refactor 2026-07-01** (recuperable vía git si algún día se implementa de verdad): `api/ml_system.py`, `database_schema.sql`, `scripts/deployment_setup.sh`, `POST /retrain` (no-op), `GET /events/upcoming` (hardcodeado), `GET /analytics/*` ×2 (hardcodeados), `get_betting_insights()` (odds falsas), `get_recent_form()`/`get_current_ranking()` (valores inventados), deps psycopg2/structlog/python-jose/passlib/selenium/webdriver-manager/lxml/python-multipart, y el JS inline duplicado del frontend.
 
@@ -50,7 +51,8 @@ mma-stuff/
 │   ├── lessons.md                 # Correcciones del usuario y reglas aprendidas
 │   └── baselines/                 # Respuestas de referencia pre-refactor (gitignored)
 ├── README.md                      # Entry point conciso (reescrito 2026-07-01)
-├── Dockerfile                     # Imagen de la API (python:3.11-slim + libgomp1), deploy homelab 2026-09
+├── Dockerfile                     # Imagen de la API (python:3.15-slim + libgomp1), deploy homelab 2026-09
+├── pytest.ini                     # Fija el loop scope de pytest-asyncio (2026-11-09)
 ├── compose.yaml                   # api (127.0.0.1:8000) + redis interno; data rw / models ro montados
 ├── .dockerignore                  # Excluye .env, data/, models/, venv/, tasks/, .claude/, .agents/, .codex/, .collab/, tests/, *.md, caches
 ├── .collab/                       # Briefs y registros de delegación Muad'Dib → HalJordan (Codex)
@@ -60,9 +62,9 @@ mma-stuff/
 │   ├── auditoria-72/              # Auditoría del "72 %" del CV (2026-10-12): reporte, scripts y resultados reproducibles
 │   └── evaluacion-real/           # REPORTE.md generado por train_fight_model.py + check_dataset.py (calidad del dataset)
 ├── api/
-│   ├── main.py                    # Servidor FastAPI (toda la API + feature engineering, 703 LOC)
+│   ├── main.py                    # Servidor FastAPI (toda la API + feature engineering, 712 LOC)
 │   ├── llm_client.py              # Cliente LLM con fallback OpenAI → Ollama
-│   ├── requirements.txt           # 16 dependencias Python (podado 2026-07-01)
+│   ├── requirements.txt           # 21 dependencias Python pinneadas (actualizado 2026-11-09)
 │   └── .env                       # Variables de entorno (gitignored, NO commitear)
 ├── scripts/
 │   ├── data_collection.py         # MMADataCollector (scraping UFCStats + solver del challenge JS, 355 LOC)
@@ -88,7 +90,7 @@ mma-stuff/
     ├── test_llm_client.py         # 18 tests del cliente LLM (pytest + pytest-asyncio)
     ├── test_data_collection.py    # 24 tests del scraper, offline con fixtures (2026-09-26)
     ├── test_main_search.py        # 6 tests de _search_in_database (main.py) sin servidor ni Redis
-    ├── test_main_csv.py           # 4 tests de _update_or_add_to_csv/_reload sobre un CSV temporal (CSV_PATH)
+    ├── test_main_csv.py           # 5 tests de _update_or_add_to_csv/_reload sobre un CSV temporal (CSV_PATH)
     ├── test_main_freshness.py     # 15 tests de _is_data_fresh / get_fighter_data(force_refresh) / _normalize_cache_key (sin servidor ni Redis)
     ├── test_build_fight_dataset.py # 18 tests del scraper del dataset (parsers, cache atómica, reanudación), offline
     ├── test_train_fight_model.py  # 5 tests del modelo real (point-in-time, orientación, split, artefactos, current_snapshots)
@@ -128,7 +130,7 @@ Helpers de sanitización: `_nan_to_none()` y `_sanitize_csv_record()` (main.py) 
 - Corre SIEMPRE en un thread del pool (`run_in_threadpool`), nunca directamente en el event loop: usa `requests` síncrono y puede tardar 2–25 s.
 - Busca en el CSV en memoria (query `strip()`eado): primero match exacto por `name`, luego exacto case-insensitive, luego fuzzy (`str.contains(..., regex=False)`) SOLO si el substring identifica a un único peleador — "Silva" con Natalia Silva y Jean Silva en el CSV → `None` (→ intento de scraping → 404 y la UI pide el nombre completo). Antes tomaba la primera fila en silencio (fix ronda 2 de review, 2026-09-26). Tras un scrape exitoso, la relectura usa el nombre canónico devuelto por UFCStats (`fresh_data['name']`), no el texto tecleado.
 - **Frescura por reglas** (`_is_data_fresh`, 2026-09-26 noche; antes 7 días fijos y sin refresh manual): sin `last_updated` parseable (o NaN) → stale; edad negativa (CSV escrito por otro host/zona horaria, p. ej. el homelab en UTC leído en hora local) → stale; un ISO con zona se normaliza a hora local naive en `_parse_last_updated` (todo se compara contra `datetime.now()` naive; antes rompía `GET /fighter` con 500). Edad < `FIGHTER_MIN_RECHECK_MINUTES` (30) → fresco siempre (piso: no re-scrapear a cada request mientras UFCStats no publica el resultado). Si `next_fight_date` (fecha ISO de la fila `next` del perfil, guardada en el CSV) es **anterior a hoy** → stale (ya peleó desde la última lectura; el día de la pelea NO cuenta porque el resultado sale horas después — para eso está el refresh manual). Si no, fresco mientras la edad sea < `FIGHTER_MAX_AGE_HOURS` (24). `force_refresh=True` (query `refresh=true` en `/fighter`, campo `force_refresh` en `/predict`) salta el check y scrapea siempre; el motivo (`not found` / `stale` / `forced refresh`) va al log.
-- Si no existe, está stale o se fuerza el refresh → scrapea UFCStats vía `MMADataCollector.search_and_scrape_fighter()` y, bajo `_csv_lock` (`threading.Lock`, dos scrapes concurrentes no se pisan), actualiza/agrega la fila al CSV con `last_updated` (ISO) y `next_fight_date` (la columna se agrega al CSV si falta) — filas nuevas limitadas a las columnas existentes, listas/dicts (`fight_history`) serializados con `str()` al actualizar una fila existente (antes `df.loc[...] = lista` lanzaba "Must have equal len keys and value" y el peleador stale NUNCA se refrescaba: bug detectado y corregido 2026-09-26), escritura atómica (`fighters_complete.csv.tmp` + `os.replace`) — y recarga `fighter_database` en memoria. La ruta vive en la constante `CSV_PATH` (`main.py`), usada por startup, escritura y recarga.
+- Si no existe, está stale o se fuerza el refresh → scrapea UFCStats vía `MMADataCollector.search_and_scrape_fighter()` y, bajo `_csv_lock` (`threading.Lock`, dos scrapes concurrentes no se pisan), actualiza/agrega la fila al CSV con `last_updated` (ISO) y `next_fight_date` (la columna se agrega al CSV si falta) — filas nuevas limitadas a las columnas existentes, listas/dicts (`fight_history`) serializados con `str()` al actualizar una fila existente (antes `df.loc[...] = lista` lanzaba "Must have equal len keys and value" y el peleador stale NUNCA se refrescaba: bug detectado y corregido 2026-09-26), lectura con `dtype=object` (2026-11-09: pandas 3 no hace upcast y un string en una columna toda vacía, como `next_fight_date`, lanzaba `TypeError`), escritura atómica (`fighters_complete.csv.tmp` + `os.replace`) — y recarga `fighter_database` en memoria. La ruta vive en la constante `CSV_PATH` (`main.py`), usada por startup, escritura y recarga.
 - Si el scraping falla → fallback a los datos viejos (si existían).
 
 ### Features del modelo (las que se calculan DE VERDAD)
@@ -156,7 +158,7 @@ Helpers de sanitización: `_nan_to_none()` y `_sanitize_csv_record()` (main.py) 
 - Redis: `redis.Redis.from_url(REDIS_URL, socket_connect_timeout=2, socket_timeout=2)` con default `redis://localhost:6379/0` (desde 2026-09-26). En Docker, `compose.yaml` lo pisa con `redis://redis:6379/0`. Las llamadas `get`/`setex` de `/predict` corren en el threadpool (`await run_in_threadpool(...)`, para que un Redis que acepta la conexión pero no responde no congele el loop hasta 2 s) y están envueltas en `try/except redis.RedisError`: con Redis caído la API responde 200 sin cache (verificado 2026-09-26 con `REDIS_URL` apuntando a un puerto cerrado). `GET /` no depende de Redis.
 - Uvicorn: **hardcodeado** `0.0.0.0:8000` en `python main.py` (las variables `API_HOST`/`API_PORT` no se leen). Reload activo si se pasa `--reload` o existe env `DEBUG`. En Docker el `CMD` llama a `uvicorn main:app --app-dir /app/api` directo (sin reload aunque el .env tenga `DEBUG=true`).
 - CORS: `allow_origins` desde `CORS_ORIGINS` (lista por comas, default `http://localhost:3000,http://127.0.0.1:3000`) — restringido 2026-09-26 (antes `*`: cualquier web abierta podía gastar la key de OpenAI vía `/predict`). Servido desde `/ui/` es mismo origen y no necesita CORS; abrir `index.html` con `file://` ya no funciona (usar :3000).
-- Startup: carga `models/mma_prediction_model.pkl` y `data/fighters_complete.csv` (constante `CSV_PATH`) con rutas relativas a la raíz del proyecto (`Path(__file__).parent.parent`).
+- Startup (`lifespan` de FastAPI desde 2026-11-09, antes `on_event`): carga `models/mma_prediction_model.pkl` y `data/fighters_complete.csv` (constante `CSV_PATH`) con rutas relativas a la raíz del proyecto (`Path(__file__).parent.parent`).
 - `main.py` agrega `scripts/` al `sys.path` para importar `data_collection`.
 
 ## Componente 2: Cliente LLM (`api/llm_client.py`)
@@ -235,6 +237,8 @@ Construido en una noche de trabajo Muad'Dib ↔ HalJordan (plan y registro de ro
 
 **Resultado (corrida final 2026-11-05 12:23, `models/real/metrics.json`):** 8,974 peleas, 8,817 evaluables (66 draws y 91 NC excluidos del entrenamiento/test). Train 5,283 (1994-03-11 → 2019-10-18), validación 1,766 (2019-10-26 → 2023-06-17), **test 1,768 (2023-06-24 → 2026-10-31): 64.0 % (1,132/1,768), IC 95 % de Wilson [61.8 %, 66.2 %]**, log-loss 0.645, Brier 0.227, AUC 0.683 (predicción simetrizada 64.6 %; era moderna ≥ 2024, n = 1,500: 63.9 %). Baselines en el MISMO test: `siempre_f1` 50.0 % (la orientación aleatoria funciona), mejor `win_rate_smooth` 60.5 %, más joven 60.0 %, mayor racha 57.7 %, mayor alcance 50.7 %, más victorias UFC 48.1 %; regresión logística 62.6 %. Diferencia del XGBoost (bootstrap pareado, McNemar exacto): +14.0 pp [+10.7, +17.2] sobre el azar (p < 0.0001); +3.5 pp [+1.1, +6.0] sobre mejor récord UFC (p = 0.006); +4.1 pp [+1.6, +6.5] sobre el más joven (p = 0.001); +1.5 pp [−0.5, +3.4] sobre la logística (p = 0.15, no significativo). Features con más ganancia: alcance (diff y crudos), edad, `win_rate_smooth`, golpes recibidos/conectados, derribos, calidad de rivales. DOB faltante en 1/1,768 peleas de test. **Lectura honesta:** mejor que el azar y mejor que las heurísticas simples de récord/edad/racha, con significancia; indistinguible de una logística con las mismas features; sin cuotas de apuestas en el repo no se puede comparar con el favorito del mercado (~66–68 % según la literatura). Sin DOB (corrida preliminar de las 11:35) daba 62.2 % [59.9, 64.4]: la edad aporta ~2 pp. Reporte completo en `docs/evaluacion-real/REPORTE.md`; calidad del dataset en `docs/evaluacion-real/check_dataset_final.txt`.
 
+**Actualización de stack (2026-11-09):** `models/mma_prediction_model.pkl` y `models/real/fight_model.pkl` se re-serializaron a XGBoost 3.4.1 desde el JSON exportado con el 1.7.6 que los creó, sin reentrenar: mismas probabilidades (≤ 3e-8 contra `test_predictions.csv`, 1,132/1,768), así que `metrics.json` y `REPORTE.md` siguen describiendo ese modelo. Un pickle de XGBoost no es portable entre majors: al subir de versión hay que exportar con la vieja y re-serializar. Reentrenar con el stack nuevo da 63.7 % (1,127/1,768, IC [61.5 %, 66.0 %], `best_iteration` 387; artefactos NO instalados), dentro del IC publicado. `orient()` usa `.to_numpy(copy=True)`: con la máscara toda True, pandas 3 devuelve una vista, el swap se pisaba a sí mismo y corrompía en silencio las columnas `_b` del train (el reentreno caía a 55.7 %).
+
 **Predicción (`scripts/predict_fight.py "A" "B" [--date] [--title] [--weight-class] [--model models/real]`):** resuelve nombres en `fighters_static.csv` (exacto o substring único), reconstruye el estado de ambos con las peleas anteriores a `--date` (hoy por defecto) e imprime P(A gana) simetrizada con las dos orientaciones y la accuracy de test como referencia. No usar para apostar.
 
 ## Datos
@@ -244,7 +248,7 @@ Construido en una noche de trabajo Muad'Dib ↔ HalJordan (plan y registro de ro
 
 Las últimas 5 columnas las agrega el scraper (`next_fight_date` desde 2026-09-26 noche: fecha ISO de la próxima pelea programada según UFCStats, vacío si no hay; la API crea la columna al primer scrape si el CSV no la tiene). Alturas/alcances en cm, peso en lbs. Se siembra con 20 peleadores vía `setup_dev_data.py` y crece automáticamente con el auto-scraping (~41 filas al 2026-09-26). **La API escribe en este archivo en runtime** (por eso aparece modificado en git). Los 37 peleadores previos al 2026-09-26 tienen stats default (50/55/40/70, edad 30) porque el parser de perfil nunca funcionó; al estar stale se re-scrapean con stats reales la primera vez que participan en un `/predict` o `/fighter/{name}`.
 
-**`models/mma_prediction_model.pkl`** — XGBoost serializado con pickle. El actual es dummy (ver Estado Actual). Para regenerarlo: `python scripts/setup_dev_data.py` desde la raíz del proyecto. OJO: cargar el pkl requiere `scikit-learn` instalado (es un XGBClassifier con wrapper sklearn) — esa dependencia NO es borrable aunque nada la importe directamente.
+**`models/mma_prediction_model.pkl`** — XGBoost serializado con pickle. El actual es dummy (ver Estado Actual). Para regenerarlo: `python scripts/setup_dev_data.py` desde la raíz del proyecto (OJO: también sobrescribe `data/fighters_complete.csv` con los 20 seed y su modelo no tiene datos fijos). OJO: cargar el pkl requiere `scikit-learn` instalado (es un XGBClassifier con wrapper sklearn) — esa dependencia NO es borrable aunque nada la importe directamente.
 
 **`tasks/baselines/`** — respuestas de referencia capturadas antes del refactor (predict = 0.7760478854179382 para Jon Jones vs Stipe Miocic sin LLM). Gitignored; usadas por la skill `refactor-verify` para checks de paridad.
 
@@ -272,8 +276,9 @@ Presentes en `.env` pero **no leídas por el código** (reservadas para producci
 ## Cómo Ejecutar
 
 ```bash
-# 1. Dependencias (hay un venv/ en la raíz)
-cd api && pip install -r requirements.txt
+# 1. Dependencias (venv/ en la raíz, Python 3.15; crearlo solo si no existe)
+/opt/homebrew/opt/python@3.15/bin/python3.15 -m venv venv
+venv/bin/python -m pip install --only-binary=:all: -r api/requirements.txt
 
 # 2. Servicios
 redis-server                      # obligatorio (la API asume localhost:6379)
@@ -308,7 +313,7 @@ MacBook ──HTTPS (tailnet)──> tailscale serve (homelab:443) ──> 127.0
 ```
 
 - Ubicación en el server: `~/apps/mma-stuff/` (sin venv/.git; `api/.env` copiado aparte con `chmod 600`).
-- Levantar/actualizar: `rsync` desde la Mac (sin `--delete`) + `docker compose up -d --build` en el server. Sin Ollama (qwen2.5:7b no cabe): LLM solo OpenAI.
+- Levantar/actualizar: `rsync` desde la Mac (sin `--delete`) + `docker compose up -d --build` en el server. Desde 2026-11-09 la imagen (Python 3.15 + XGBoost 3.4) y los `models/` convertidos deben desplegarse juntos. Sin Ollama (qwen2.5:7b no cabe): LLM solo OpenAI.
 - Exposición: `tailscale serve --bg 8000` (NUNCA `funnel`, nunca puertos en `0.0.0.0`). URL: `https://homelab.<tailnet>.ts.net/ui/`.
 - Quién entra: policy del tailnet en `tasks/deploy/tailnet-policy.hujson` (grant por device: solo el MacBook → homelab tcp:443/22). Agregar un device = sumarlo a `hosts` y al `src` del grant. **El repo es público:** la policy y la evidencia llevan placeholders (`<MACBOOK_TAILSCALE_IP>`, `<HOMELAB_TAILSCALE_IP>`, `<tailnet>`), nunca IPs 100.x ni el nombre real del tailnet (2026-09-26); las IPs reales se completan solo en la consola de Tailscale. `verify_plan.sh` acepta cualquier listener en el rango CGNAT de Tailscale (100.64.0.0/10) en vez de la IP fija.
 - Prerrequisitos del server (sudo, los corre el owner): `tasks/deploy/mma_prereqs.sh` (Docker oficial, rsync, grupo docker, `tailscale set --operator=simon`, tapa sin suspender).
@@ -319,7 +324,7 @@ MacBook ──HTTPS (tailnet)──> tailscale serve (homelab:443) ──> 127.0
 ## Tests
 
 ```bash
-pytest tests/ -v                     # 90 tests: 18 del cliente LLM + 24 del scraper (offline, con fixtures) + 25 de main.py (búsqueda local, escritura del CSV, frescura/refresh/cache key) + 18 del scraper del dataset + 5 del modelo real
+pytest tests/ -v                     # 91 tests: 18 del cliente LLM + 24 del scraper (offline, con fixtures) + 26 de main.py (búsqueda local, escritura del CSV, frescura/refresh/cache key) + 18 del scraper del dataset + 5 del modelo real
 python test_scraping.py              # prueba manual del scraper contra UFCStats (red real)
 ```
 
@@ -327,8 +332,8 @@ Los tests del LLM mockean OpenAI y aiohttp (pytest-asyncio + pytest-mock), inclu
 
 ## Stack Tecnológico
 
-- **Backend:** Python, FastAPI 0.104, uvicorn, Pydantic 2.5, pandas, numpy, XGBoost 1.7, scikit-learn (requerida para deserializar el pkl), redis-py, aiohttp, requests + BeautifulSoup4, openai 2.41, python-dotenv — 16 deps totales (podadas de 24 el 2026-07-01)
-- **Frontend:** HTML/JS vanilla + TailwindCSS, Chart.js y Font Awesome por CDN
+- **Backend:** Python 3.15.2, FastAPI 0.162, Starlette 1.10, uvicorn 0.54, Pydantic 2.14, pandas 3.1, numpy 2.5, XGBoost 3.4, scikit-learn 1.9 (requerida para deserializar el pkl), SciPy 1.18, redis-py 8.1, aiohttp 3.14, requests 2.34 + BeautifulSoup4 4.15, openai 3.48, python-dotenv 1.2 — 21 deps directas pinneadas (actualizadas 2026-11-09). `uvicorn[standard]` se desglosó en httptools/uvloop/watchfiles/websockets porque PyYAML (solo para `--log-config` en YAML, sin uso aquí) no publica wheel para 3.15; `scipy` se declaró porque `train_fight_model.py` la importa directo
+- **Frontend:** HTML/JS vanilla + TailwindCSS (Play CDN, hoy 3.4.17; v4 exige reescribir el `tailwind.config` inline), Chart.js por CDN sin versión fija (hoy 4.6.1) y Font Awesome 6.7.2 por CDN (v7 existe, pero hace los iconos de ancho fijo por defecto)
 - **Infra activa:** Redis (cache). Toda la infra declarada-pero-no-conectada (PostgreSQL, Nginx, Docker, Supervisor) se eliminó en el refactor 2026-07-01.
 - **LLM:** OpenAI gpt-6-luna, `reasoning_effort="none"` (primario) + Ollama Qwen2.5:7b (fallback local)
 

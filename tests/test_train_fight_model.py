@@ -48,7 +48,9 @@ def test_orientation_is_antisymmetric_and_label_flips():
     np.testing.assert_array_equal(flipped.label, 1 - original.label)
     for name in ('age_at_fight', 'height_cm', 'reach_cm'):
         np.testing.assert_allclose(flipped[f'{name}_a'], original[f'{name}_b'], equal_nan=True)
+        np.testing.assert_allclose(flipped[f'{name}_b'], original[f'{name}_a'], equal_nan=True)
     np.testing.assert_array_equal(flipped.f1_id, original.f2_id)
+    np.testing.assert_array_equal(flipped.f2_id, original.f1_id)
 
 
 def test_temporal_split_and_exclusions():

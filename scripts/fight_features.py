@@ -198,12 +198,13 @@ def orient(features, swap):
     swap = np.asarray(swap, dtype=bool)
     for col in DIFF_COLUMNS:
         out.loc[swap, col] = -out.loc[swap, col]
+    # copy=True: con la máscara toda True, pandas 3 devuelve una vista y el swap sobrescribe su propia fuente.
     for name in ('age_at_fight', 'height_cm', 'reach_cm'):
         ca, cb = f'{name}_a', f'{name}_b'
-        out.loc[swap, [ca, cb]] = out.loc[swap, [cb, ca]].to_numpy()
+        out.loc[swap, [ca, cb]] = out.loc[swap, [cb, ca]].to_numpy(copy=True)
     for name in STATE_FIELDS:
         ca, cb = f'a_{name}', f'b_{name}'
-        out.loc[swap, [ca, cb]] = out.loc[swap, [cb, ca]].to_numpy()
+        out.loc[swap, [ca, cb]] = out.loc[swap, [cb, ca]].to_numpy(copy=True)
     out.loc[swap, 'label'] = 1 - out.loc[swap, 'label']
-    out.loc[swap, ['f1_id', 'f2_id']] = out.loc[swap, ['f2_id', 'f1_id']].to_numpy()
+    out.loc[swap, ['f1_id', 'f2_id']] = out.loc[swap, ['f2_id', 'f1_id']].to_numpy(copy=True)
     return out

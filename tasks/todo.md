@@ -1,3 +1,59 @@
+# Plan: Actualización de Python y librerías (2026-11-09)
+
+Pedido del owner (`/goal`): cerrar solo los servicios de este proyecto, planear y ejecutar la actualización de todas
+las librerías y de Python, y entregar los comandos para verificarla.
+
+**Criterio de éxito:** `venv/` en Python 3.15.2 con las últimas versiones pinneadas, tests verdes, paridad numérica de
+ambos modelos y de las features contra las referencias del entorno viejo (modelo real = 1132/1768), y la API viva con
+`models_loaded: true`, Redis real y SDK de OpenAI ejercitado sin gastar la key.
+
+**No correr** (destruyen datos o cambian resultados publicados): `scripts/setup_dev_data.py`,
+`scripts/train_fight_model.py` con defaults, `docs/auditoria-72/run_all.sh`, `scripts/build_fight_dataset.py`.
+
+## Fase 0 — Cierre de servicios del proyecto
+- [x] API: uvicorn PID 11469 (`SIGTERM`, :8000 libre)
+- [x] Redis: `brew services stop --keep redis` (:6379 libre; su único cliente era esa API, keyspace vacío, sin referencias en otros repos)
+- [x] Sin tocar: goal-tracker :3000, http.server :8765 (JobAutomation), contenedores supabase_boltrcm, postgresql@14, Codex app-server
+
+## Fase 1 — Respaldo y referencias (entorno viejo: Python 3.11.14, xgboost 1.7.6, pandas 2.0.3)
+- [x] Línea base: 90 tests verdes
+- [x] Referencias: `predict_proba` del dummy (matriz fija + vectores de la API), modelo real contra `test_predictions.csv`, features completas, `predict_fight.py`
+- [x] Export de ambos modelos a JSON con el XGBoost que los creó
+- [x] Copia durable en `../mma-stuff-upgrade-backup-2026-11-09/` y venv viejo movido allí
+
+## Fase 2 — Intérprete y dependencias
+- [x] `python@3.15` por Homebrew sin enlazar (`--skip-link`) y sin limpiar kegs ni tocar dependientes
+- [x] `venv/` nuevo con `--only-binary=:all:`
+- [x] `api/requirements.txt` con las últimas versiones exactas (+ `scipy`; `uvicorn[standard]` desglosado porque PyYAML no tiene wheel 3.15)
+
+## Fase 3 — Modelos: convertir, nunca reentrenar
+- [x] JSON → `XGBClassifier` → pickle en las mismas rutas; paridad ≤ 1e-6 contra las referencias
+
+## Fase 4 — Compatibilidad del código
+- [x] `on_event` → `lifespan`; `response.json()` → `model_dump_json()`
+- [x] pandas 3: test de regresión de string sobre columna toda-NaN (`next_fight_date`) y luego el fix
+- [x] openai 3: firma real de `create` + round-trip contra un stub local
+- [x] Lo que apareció: `orient()` corrompía el train con máscara toda True en pandas 3 (test extendido a `_b`/`f2_id`, luego `.to_numpy(copy=True)`)
+
+## Fase 5 — Verificación
+- [x] pytest completo; paridad de features y `predict_fight.py`
+- [x] Stack vivo con Redis efímero: `/`, `/predict` ×2 (cache), `/fighter`, `/search`, `/health/llm`, `/ui/`, sin escribir el CSV
+- [x] Scraper contra UFCStats (`test_scraping.py` y `get_fighter_data` sobre una copia del CSV)
+- [x] `docker build --platform linux/amd64` (sin deploy), tamaño de imagen, borrar imagen de prueba
+- [x] UI en Chrome: predicción completa, gráfica e iconos, sin errores de consola
+
+## Fase 6 — Cierre
+- [x] Dockerfile, CLAUDE.md, AGENTS.md y review; dejar los servicios cerrados y entregar comandos
+
+## Review (2026-11-09)
+- **Evidencia:** pytest 91/91 (90 + 1 regresión nueva). Smoke vivo 25/25: 20 pares de `/predict` iguales a la referencia, cache en Redis real, cache con orden invertido, SDK openai 3.48 contra stub local (`max_completion_tokens=800`, `reasoning_effort=none`), 429 → fallback sin excepción, Redis caído → 200, CSV real intacto. Features de las 8,974 peleas y splits train/val/test idénticos a pandas 2.0.3. Modelo real: 1,132/1,768, ≤ 3e-8 contra `test_predictions.csv`. `predict_fight.py` con salida idéntica. `build_fight_dataset.py parse` sobre la cache real (a carpeta temporal): `fights.csv` y `fighters_static.csv` byte a byte iguales; `check_dataset.py` igual salvo el repr de enteros de numpy 2. Imagen linux/amd64: 520 MB, `models_loaded: true`, Jon Jones vs Stipe Miocic = 0.7635560631752014 (igual a la referencia), 228 MiB de RAM.
+- **Tests verdes no bastaban:** los 90 pasaban con dos bugs reales de pandas 3 (cada re-scrape del CSV lanzaba `TypeError`; `orient()` dañaba el train y el reentreno caía a 55.7 %). El primero salió al revisar los tipos del CSV real y el segundo con el reentreno de comprobación.
+- **No verificado:** una respuesta exitosa real de OpenAI. La llamada real del 2026-11-09 llegó a la API y devolvió 401 ("Your API key has expired"): hay que crear una key nueva en `api/.env`. Esa misma corrida re-scrapeó a Jon Jones y Stipe Miocic y escribió el CSV real sin error.
+- **Fuera de alcance, sin tocar:** homelab (sigue en el stack viejo hasta un deploy), `docs/auditoria-72/`, `python@3.11` y `python@3.14` de Homebrew.
+- **Efecto fuera del repo:** instalar `python@3.15` agregó `openssl@4` y actualizó dependencias compartidas de Homebrew (sqlite, readline, xz, ca-certificates); las versiones anteriores siguen en el Cellar. `python3` del sistema sigue en 3.14.2.
+- **Respaldo:** `../mma-stuff-upgrade-backup-2026-11-09/` (venv Python 3.11, pkl originales, exports JSON y referencias). Los pkl originales también están en git.
+- **Trampa detectada, sin cambiar:** el one-liner del encabezado de `AGENTS.md` (`{ head -1 AGENTS.md; ...; } > AGENTS.md`) vacía el archivo antes de que `head` lo lea; hay que escribir a un temporal y luego mover.
+
 # Plan: Porcentaje REAL — dataset UFCStats + modelo point-in-time (2026-10-13 noche → mañana)
 
 Pedido del owner: "un plan para poder mejorar y darme un % real para la mañana → ejecútalo. Usa a Muad'Dib y a

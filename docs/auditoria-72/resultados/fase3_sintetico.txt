@@ -1,0 +1,19 @@
+versiones: {'numpy': '1.24.3', 'pandas': '2.0.3', 'scikit-learn': '1.3.0', 'xgboost': '1.7.6'} | HEAD c266997
+
+[A] .pkl en producción: sha256 78e3fac88c19cf90  blob 5f3fb8a
+    XGBClassifier, 100 árboles, 16 features, params {'n_estimators': 100, 'learning_rate': 0.01, 'max_depth': 6, 'random_state': 42}
+    fracción de la ganancia total en f0 (height_diff) + f3 (win_rate_diff): 0.9881
+
+[B] .pkl sobre su generador sintético (seed 20261012, n=100000) — NO es MMA:
+    accuracy 0.9610 IC95 [0.9598, 0.9622] | log-loss 0.2646 | Brier 0.0587 | AUC 0.9964 | balance 0.5019
+
+[C] ml_system.train_model sobre etiquetas aleatorias, K=200 semillas, n_test=200 (15.0 s) — NO es MMA:
+    test accuracy: media 0.5193, sd 0.0301, min 0.420, mediana 0.520, max 0.595; corridas >= 0.72: 0
+    holdout independiente: media 0.4997, sd 0.0050
+    sesgo por early stopping en test (test − holdout): 0.0196, IC95 [0.0153, 0.0239]
+    train accuracy media: 0.8207
+    test log-loss media 0.6917 (sd 0.0024) | Brier media 0.2493 (sd 0.0012) | AUC media 0.5269 (sd 0.0359)
+    P(acc >= 0.72 | n=200, p=0.5) = 2.008e-10
+    aviso xgboost: `early_stopping_rounds` in `fit` method is deprecated for better compatibility with scikit-learn, use `early_stopping_rounds` in constructor or`set_params` instead.
+
+JSON completo: docs/auditoria-72/resultados/fase3_sintetico.json

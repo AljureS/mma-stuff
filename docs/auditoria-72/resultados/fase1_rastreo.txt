@@ -1,0 +1,394 @@
+# Fase 1 — rastreo del 72 %
+HEAD: c266997ac5e0d2e1c44da5a6db0b2bf9283e3c1c  (2026-09-26 22:31:57 -0500)
+git status --short (vacío = limpio):
+?? docs/
+
+## 1. Árbol de trabajo (sin venv/.git/.pytest_cache ni auditoria-72/): archivos y conteo por patrón
+=== /72/ ===
+  ./.agents/skills/mma-ui-theme/SKILL.md: 1
+  ./.claude/skills/mma-ui-theme/SKILL.md: 1
+  ./.collab/delegations/20260926T183639Z-stdout.log: 8
+  ./.collab/delegations/20260926T190426Z-stdout.log: 5
+  ./.collab/delegations/20260926T191430Z-stdout.log: 3
+  ./.collab/delegations/20260926T191845Z-stdout.log: 3
+  ./.collab/delegations/20260927T001632Z-stdout.log: 11
+  ./.collab/delegations/20260927T003219Z-stdout.log: 21
+  ./.collab/delegations/20260927T004123Z-stdout.log: 24
+  ./.collab/delegations/20260927T011353Z-stdout.log: 25
+  ./.collab/delegations/20260927T022305Z-delegation.json: 1
+  ./.collab/delegations/20260927T022305Z-stdout.log: 3
+  ./.collab/delegations/20260927T023405Z-delegation.json: 1
+  ./.collab/delegations/20260927T023405Z-stdout.log: 21
+  ./.collab/delegations/20260927T024328Z-delegation.json: 1
+  ./.collab/delegations/20260927T024328Z-stdout.log: 19
+  ./.collab/delegations/20260927T024809Z-delegation.json: 1
+  ./.collab/delegations/20260927T024809Z-stdout.log: 6
+  ./.collab/delegations/20260927T025102Z-delegation.json: 1
+  ./.collab/delegations/20260927T025102Z-stdout.log: 4
+  ./data/fighters_complete.csv: 19
+  ./frontend/index.html: 1
+  ./frontend/styles.css: 1
+  ./tasks/baselines/deploy_manifest.sha256: 3
+  ./tests/fixtures/ufcstats_challenge.html: 3
+  ./tests/fixtures/ufcstats_fighter_rosas_jr.html: 4
+=== /0\.72/ ===
+=== /72 ?%/ ===
+=== /accuracy/ ===
+  ./.collab/briefs/fighter-lookup-scraper.md: 3
+  ./.collab/delegations/20260926T183639Z-stdout.log: 5
+  ./.collab/delegations/20260926T191430Z-stdout.log: 2
+  ./.collab/delegations/20260927T001632Z-stdout.log: 134
+  ./.collab/delegations/20260927T002255Z-stdout.log: 22
+  ./.collab/delegations/20260927T003219Z-stdout.log: 27
+  ./.collab/delegations/20260927T004123Z-stdout.log: 30
+  ./.collab/delegations/20260927T011353Z-stdout.log: 52
+  ./.collab/delegations/20260927T022305Z-stdout.log: 8
+  ./.collab/delegations/20260927T023405Z-stdout.log: 24
+  ./.collab/delegations/20260927T024328Z-stdout.log: 13
+  ./AGENTS.md: 5
+  ./CLAUDE.md: 5
+  ./api/main.py: 6
+  ./data/fighters_complete.csv: 1
+  ./scripts/data_collection.py: 6
+  ./scripts/setup_dev_data.py: 2
+  ./tests/fixtures/ufcstats_fighter_rosas_jr.html: 2
+  ./tests/test_data_collection.py: 9
+  ./tests/test_main_csv.py: 5
+=== /classification_report/ ===
+=== /roc_auc/ ===
+=== /log_loss/ ===
+=== /\bf1/ ===
+  ./.collab/delegations/20260926T190426Z-stdout.log: 2
+  ./.collab/delegations/20260926T191430Z-stdout.log: 2
+  ./.collab/delegations/20260926T191845Z-stdout.log: 1
+  ./tasks/deploy/verify_plan.sh: 1
+=== /score/ ===
+  ./.collab/delegations/20260926T183639Z-stdout.log: 3
+  ./.collab/delegations/20260926T190426Z-stdout.log: 1
+  ./.collab/delegations/20260926T191430Z-stdout.log: 1
+  ./.collab/delegations/20260926T191845Z-stdout.log: 1
+  ./.collab/delegations/20260927T001632Z-stdout.log: 2
+  ./.collab/delegations/20260927T002255Z-stdout.log: 2
+  ./.collab/delegations/20260927T003219Z-stdout.log: 2
+  ./.collab/delegations/20260927T004123Z-stdout.log: 2
+  ./.collab/delegations/20260927T011353Z-stdout.log: 2
+  ./.collab/delegations/20260927T022305Z-stdout.log: 1
+  ./.collab/delegations/20260927T023405Z-stdout.log: 1
+  ./.collab/delegations/20260927T024328Z-stdout.log: 1
+  ./AGENTS.md: 3
+  ./CLAUDE.md: 3
+=== /brier/ ===
+=== /\bauc\b/ ===
+=== /train_test_split/ ===
+=== /eval_set/ ===
+=== /early_stopping/ ===
+
+## 1b. Contexto de los '72' fuera del CSV y fixtures
+./tasks/baselines/deploy_manifest.sha256:15:49afb6fe9c6734b1380e7fb9ed1b2e72fae03836a5f79021168acb472899da94  ./CLAUDE.md
+./.collab/delegations/20260927T011353Z-stdout.log:1759:    72	        return parts[-1][0].upper() if parts else 'A'
+./.collab/delegations/20260927T011353Z-stdout.log:2089:    72	class FightPredictionRequest(BaseModel):
+./.collab/delegations/20260927T011353Z-stdout.log:2725:    72	    )
+./.collab/delegations/20260927T011353Z-stdout.log:4134:    72	
+./.collab/delegations/20260927T024328Z-stdout.log:113:    72	    pd.DataFrame([row]).to_csv(path, index=False)
+./.collab/delegations/20260927T024328Z-stdout.log:1375:    72	    os.getenv("REDIS_URL", "redis://localhost:6379/0"),
+./.collab/delegations/20260927T024328Z-stdout.log:1819:    72	        btn.addEventListener('click', () => lookupFighterOnUfcStats(btn.dataset.input));
+./.collab/delegations/20260927T024328Z-stdout.log:2908:    72	        btn.addEventListener('click', () => lookupFighterOnUfcStats(btn.dataset.input));
+./.collab/delegations/20260927T001632Z-stdout.log:829:0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+./.collab/delegations/20260927T001632Z-stdout.log:7350:72.117
+./.collab/delegations/20260926T183639Z-stdout.log:1980:index 0000000000000000000000000000000000000000..172de72d5b9ab743a640d4e8b3e220d2ddb93104
+./.collab/delegations/20260926T183639Z-stdout.log:2117:index 0000000000000000000000000000000000000000..172de72d5b9ab743a640d4e8b3e220d2ddb93104
+./.collab/delegations/20260926T183639Z-stdout.log:2401:index 0000000000000000000000000000000000000000..172de72d5b9ab743a640d4e8b3e220d2ddb93104
+./.collab/delegations/20260926T183639Z-stdout.log:2555:index 0000000000000000000000000000000000000000..172de72d5b9ab743a640d4e8b3e220d2ddb93104
+./.collab/delegations/20260926T183639Z-stdout.log:2715:index 0000000000000000000000000000000000000000..172de72d5b9ab743a640d4e8b3e220d2ddb93104
+./.collab/delegations/20260926T183639Z-stdout.log:2860:index 0000000000000000000000000000000000000000..172de72d5b9ab743a640d4e8b3e220d2ddb93104
+./.collab/delegations/20260927T023405Z-stdout.log:1328:    72	
+./.collab/delegations/20260927T023405Z-stdout.log:3055:    72	    main._reload_fighter_database()
+./.collab/delegations/20260927T023405Z-stdout.log:3697:    72	    assert result['wins'] == 29
+./.collab/delegations/20260927T022305Z-stdout.log:12:{"type":"item.completed","item":{"id":"item_4","type":"command_execution","command":"/bin/zsh -lc 'rg -n \"Componente 1|Datos de peleadores con aut
+./.collab/delegations/20260927T003219Z-stdout.log:2331:    72	
+./.collab/delegations/20260927T003219Z-stdout.log:2853:    72	
+./.collab/delegations/20260927T003219Z-stdout.log:3038:    72	
+./.collab/delegations/20260927T003219Z-stdout.log:3209:    72	            soup = BeautifulSoup(response.content, 'html.parser')
+./.collab/delegations/20260927T003219Z-stdout.log:3475:72:            <h2 class="font-display font-bold uppercase tracking-wide text-2xl mb-6">
+./.collab/delegations/20260927T025102Z-stdout.log:130:    72	    document.querySelectorAll('.lookup-btn').forEach(btn => {
+./.collab/delegations/20260926T190426Z-stdout.log:723:    72	    confidence: float
+./.collab/delegations/20260926T190426Z-stdout.log:874:    72	    if (fighterA.toLowerCase() === fighterB.toLowerCase()) {
+./.collab/delegations/20260926T190426Z-stdout.log:1052:    72	            <h2 class="font-display font-bold uppercase tracking-wide text-2xl mb-6">
+./.collab/delegations/20260927T004123Z-stdout.log:2443:    72	
+./.collab/delegations/20260927T004123Z-stdout.log:3041:    72	        return parts[-1][0].upper() if parts else 'A'
+./.collab/delegations/20260927T004123Z-stdout.log:3359:    72	
+./.collab/delegations/20260927T004123Z-stdout.log:3897:    72	
+./.collab/delegations/20260927T004123Z-stdout.log:4303:    72	        return parts[-1][0].upper() if parts else 'A'
+./.collab/delegations/20260927T024809Z-stdout.log:57:@@ -68,6 +72,11 @@ function initializeEventListeners() {
+./.collab/delegations/20260927T024809Z-stdout.log:626:    72	    document.querySelectorAll('.lookup-btn').forEach(btn => {
+./.collab/delegations/20260926T191430Z-stdout.log:974:    72	
+./.collab/delegations/20260926T191430Z-stdout.log:1074:    72	    fighter_b: str
+
+## 1c. 'accuracy' en el árbol que NO es nombre de stat de peleador
+(fin 1c)
+
+## 2. Historial: pickaxe con archivos coincidentes por commit
+=== git log -S "72%" --all (commit fecha | archivos donde cambia el número de ocurrencias) ===
+=== git log -S "0.72" --all (commit fecha | archivos donde cambia el número de ocurrencias) ===
+--- f04330d 2026-09-26 backup local commit on main tailnet device
+
+api/main.py
+--- 3daf85e 2026-09-26 backup local commit on main tailnet device
+
+api/main.py
+--- 8256f47 2025-10-06 Initial commit sin venv
+
+api/main.py
+=== git log -S "72" --all (commit fecha | archivos donde cambia el número de ocurrencias) ===
+--- 73a3a78 2026-09-26 Keep fighter data fresh: post-fight re-scrape, forced refresh, versioned prediction cache
+
+.collab/delegations/20260927T022305Z-delegation.json
+.collab/delegations/20260927T023405Z-delegation.json
+.collab/delegations/20260927T024328Z-delegation.json
+.collab/delegations/20260927T024809Z-delegation.json
+.collab/delegations/20260927T025102Z-delegation.json
+data/fighters_complete.csv
+--- a0b20da 2026-09-26 Keep fighter data fresh: post-fight re-scrape, forced refresh, versioned prediction cache
+
+.collab/delegations/20260927T022305Z-delegation.json
+.collab/delegations/20260927T023405Z-delegation.json
+.collab/delegations/20260927T024328Z-delegation.json
+.collab/delegations/20260927T024809Z-delegation.json
+.collab/delegations/20260927T025102Z-delegation.json
+data/fighters_complete.csv
+--- ef7270a 2026-09-26 changes
+
+.agents/skills/mma-ui-theme/SKILL.md
+data/fighters_complete.csv
+--- 26b364d 2026-09-26 changes
+
+.agents/skills/mma-ui-theme/SKILL.md
+data/fighters_complete.csv
+--- d3fb526 2026-09-26 Fix fighter search/load: UFCStats challenge solver, non-blocking API, corner-aware search UI
+
+tests/fixtures/ufcstats_challenge.html
+tests/fixtures/ufcstats_fighter_rosas_jr.html
+--- db8f771 2026-09-26 Fix fighter search/load: UFCStats challenge solver, non-blocking API, corner-aware search UI
+
+tests/fixtures/ufcstats_challenge.html
+tests/fixtures/ufcstats_fighter_rosas_jr.html
+--- f04330d 2026-09-26 backup local commit on main tailnet device
+
+.claude/skills/mma-ui-theme/SKILL.md
+api/main.py
+frontend/index.html
+frontend/styles.css
+scripts/deployment_setup.sh
+--- 3daf85e 2026-09-26 backup local commit on main tailnet device
+
+.claude/skills/mma-ui-theme/SKILL.md
+api/main.py
+frontend/index.html
+frontend/styles.css
+scripts/deployment_setup.sh
+--- 648e665 2026-07-01 backup
+
+data/fighters_complete.csv
+--- cafb8e8 2026-07-01 backup
+
+data/fighters_complete.csv
+--- 665ad68 2025-12-01 last stuff
+
+data/fighters_complete.csv
+--- 065e10f 2025-10-21 jhkjhkjh
+
+data/fighters_complete.csv
+--- 2e9faed 2025-10-16 fuck
+
+data/fighters_complete.csv
+--- c74d7ae 2025-10-15 Finally, first protoyype is working
+
+data/fighters_complete.csv
+--- f6dc7c7 2025-10-15 Conexion con qenn falla, porque le puse disque ollama y descargue qwenn xd
+
+data/fighters_complete.csv
+--- 0392893 2025-10-08 siuuuuuuuuuuuuuuuuu (almost)
+
+data/fighters_complete.csv
+--- 8256f47 2025-10-06 Initial commit sin venv
+
+api/main.py
+scripts/deployment_setup.sh
+=== git log -S "accuracy" --all (commit fecha | archivos donde cambia el número de ocurrencias) ===
+--- c266997 2026-09-26 Scrub tailnet IPs/name from deploy docs; untrack .DS_Store and stray .pyc; extend .gitignore/.dockerignore
+
+api/__pycache__/main.cpython-310.pyc
+--- 73a3a78 2026-09-26 Keep fighter data fresh: post-fight re-scrape, forced refresh, versioned prediction cache
+
+tests/test_data_collection.py
+--- a0b20da 2026-09-26 Keep fighter data fresh: post-fight re-scrape, forced refresh, versioned prediction cache
+
+tests/test_data_collection.py
+--- d3fb526 2026-09-26 Fix fighter search/load: UFCStats challenge solver, non-blocking API, corner-aware search UI
+
+.collab/briefs/fighter-lookup-scraper.md
+AGENTS.md
+CLAUDE.md
+scripts/data_collection.py
+tests/test_data_collection.py
+tests/test_main_csv.py
+--- db8f771 2026-09-26 Fix fighter search/load: UFCStats challenge solver, non-blocking API, corner-aware search UI
+
+.collab/briefs/fighter-lookup-scraper.md
+AGENTS.md
+CLAUDE.md
+scripts/data_collection.py
+tests/test_data_collection.py
+tests/test_main_csv.py
+--- f04330d 2026-09-26 backup local commit on main tailnet device
+
+CLAUDE.md
+api/main.py
+api/ml_system.py
+database_schema.sql
+--- 3daf85e 2026-09-26 backup local commit on main tailnet device
+
+CLAUDE.md
+api/main.py
+api/ml_system.py
+database_schema.sql
+--- 648e665 2026-07-01 backup
+
+CLAUDE.md
+--- cafb8e8 2026-07-01 backup
+
+CLAUDE.md
+--- 0392893 2025-10-08 siuuuuuuuuuuuuuuuuu (almost)
+
+scripts/data_collection.py
+--- c8ecd3d 2025-10-07 funciona masomenos mal xd
+
+data/fighters_complete.csv
+scripts/setup_dev_data.py
+--- 8256f47 2025-10-06 Initial commit sin venv
+
+api/__pycache__/main.cpython-310.pyc
+api/main.py
+api/ml_system.py
+database_schema.sql
+scripts/data_collection.py
+=== git log -S "accuracy_score" --all (commit fecha | archivos donde cambia el número de ocurrencias) ===
+--- f04330d 2026-09-26 backup local commit on main tailnet device
+
+api/ml_system.py
+--- 3daf85e 2026-09-26 backup local commit on main tailnet device
+
+api/ml_system.py
+--- 8256f47 2025-10-06 Initial commit sin venv
+
+api/ml_system.py
+=== git log -S "roc_auc" --all (commit fecha | archivos donde cambia el número de ocurrencias) ===
+=== git log -S "log_loss" --all (commit fecha | archivos donde cambia el número de ocurrencias) ===
+--- f04330d 2026-09-26 backup local commit on main tailnet device
+
+api/ml_system.py
+--- 3daf85e 2026-09-26 backup local commit on main tailnet device
+
+api/ml_system.py
+--- 8256f47 2025-10-06 Initial commit sin venv
+
+api/ml_system.py
+=== git log -S "classification_report" --all (commit fecha | archivos donde cambia el número de ocurrencias) ===
+=== git log -G '72 ?%' --all ===
+(fin -G)
+
+## 3. Detalle: dónde está '0.72' en cada commit relevante
+--- 8256f47 (2025-10-06 16:30:04 -0500):
+8256f47:api/main.py:308:        "accuracy": 0.72,
+--- c8ecd3d (2025-10-07 15:59:46 -0500):
+c8ecd3d:api/main.py:324:        "accuracy": 0.72,
+--- 665ad68 (2025-12-01 20:31:35 -0500):
+665ad68:api/main.py:343:        "accuracy": 0.72,
+--- 954aacd (2025-12-22 15:36:45 -0500):
+954aacd:api/main.py:343:        "accuracy": 0.72,
+--- cafb8e8 (2026-07-01 21:14:37 -0500):
+cafb8e8:api/main.py:343:        "accuracy": 0.72,
+--- 648e665 (2026-07-01 21:14:37 -0500):
+648e665:api/main.py:343:        "accuracy": 0.72,
+--- 3daf85e (2026-09-26 13:16:54 -0500):
+    (no aparece)
+--- f04330d (2026-09-26 13:16:54 -0500):
+    (no aparece)
+--- c266997 (2026-09-26 22:31:57 -0500):
+    (no aparece)
+
+## 4. El literal en su origen (8256f47:api/main.py:302-315)
+commit 8256f4774d69b97496fd038db6e603c30866fe99
+autor  AljureS <saidsimon2@gmail.com>
+fecha  2025-10-06 16:30:04 -0500
+msg    Initial commit sin venv
+   302	@app.get("/analytics/model-performance", tags=["Analytics"])
+   303	async def get_model_performance():
+   304	    """Obtener métricas de rendimiento del modelo"""
+   305	    
+   306	    # En producción: calcular desde base de datos de predicciones vs resultados reales
+   307	    return {
+   308	        "accuracy": 0.72,
+   309	        "precision": 0.74,
+   310	        "recall": 0.69,
+   311	        "f1_score": 0.71,
+   312	        "total_predictions": 1547,
+   313	        "correct_predictions": 1114,
+   314	        "last_updated": "2025-09-03T10:00:00Z"
+   315	    }
+   316	
+   317	@app.get("/analytics/betting-roi", tags=["Analytics"])
+   318	async def get_betting_roi():
+   319	    """ROI si siguieras las predicciones del modelo"""
+   320	    
+   321	    return {
+   322	        "total_bets": 234,
+   323	        "winning_bets": 162,
+   324	        "win_rate": 0.692,
+   325	        "total_staked": 2340.00,
+   326	        "total_returned": 2876.50,
+   327	        "profit": 536.50,
+   328	        "roi": 0.229,  # 22.9%
+   329	        "best_streak": 12,
+   330	        "worst_streak": -5
+   331	    }
+
+## 5. Último commit en main que lo contiene y commit que lo elimina
+cafb8e8 main=si origin/main=si backup=no fecha=2026-07-01 21:14:37 -0500
+648e665 main=no origin/main=no backup=si fecha=2026-07-01 21:14:37 -0500
+3daf85e main=si origin/main=si backup=no fecha=2026-09-26 13:16:54 -0500
+f04330d main=no origin/main=no backup=si fecha=2026-09-26 13:16:54 -0500
+226--    # En producción: calcular desde base de datos de predicciones vs resultados reales
+227--    return {
+228:-        "accuracy": 0.72,
+229--        "precision": 0.74,
+230--        "recall": 0.69,
+231--        "f1_score": 0.71,
+232--        "total_predictions": 1547,
+233--        "correct_predictions": 1114,
+234--        "last_updated": "2025-09-03T10:00:00Z"
+235--    }
+236--
+237--@app.get("/analytics/betting-roi", tags=["Analytics"])
+
+## 6. Cronología
+primer commit: 20674c3 2025-10-06 12:08:50 -0500 first commit
+versiones del .pkl:
+  c8ecd3d 2025-10-07 15:59:46 -0500 funciona masomenos mal xd
+  blob en c8ecd3d: 5f3fb8a4a889e6f9fe662535f4691806af9a0b09
+  blob en el árbol actual: 5f3fb8a4a889e6f9fe662535f4691806af9a0b09
+  ¿existía models/ en 8256f47?: 0 archivos
+aritmética del literal: 1114/1547 = 0.7201; F1(0.74,0.69) = 0.7141
+
+## 7. Todas las rutas que existieron en la historia (git log --all --name-only)
+total rutas distintas: 125
+notebooks/logs/métricas/datasets/CI:
+  (ninguna)
+datos y modelos:
+  data/fighters_complete.csv
+  database_schema.sql
+  dump.rdb
+  models/mma_prediction_model.pkl
+
+## 8. Test count (recolección, sin ejecutar tests)
+67 tests collected in 0.79s
